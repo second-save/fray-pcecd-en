@@ -1,0 +1,242 @@
+"""build.py: original Track 02 + text/en -> build/en/ (a playable .cue; only Track 02 differs).
+
+usage: python3 -X utf8 tools/build.py [--marker] [--allow-missing] [--out DIR]
+    --marker         every message shows its own id (to see what each screen prints)
+    --allow-missing  untranslated messages stay Japanese instead of failing the build"""
+import argparse
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import bin2iso
+import check_rom
+import disc
+import en
+import extract
+import font
+import groups
+import textfmt
+
+ROOT = Path(__file__).resolve().parents[1]
+ISO = ROOT / "work/t02.iso"
+ENGINE_SECTOR = 0x240           # 4 sectors after script module A: leftovers no code reads
+MAIN_CODE = 0x853D              # start of the item names in main: loader and align code go first, names after
+
+
+def original():
+    check_rom.check()
+    if not ISO.exists():
+        ISO.parent.mkdir(exist_ok=True)
+        bin2iso.convert(disc.DATA_TRACK, ISO, disc.PREGAP)
+    return ISO.read_bytes()
+
+
+def assemble(src):
+    with tempfile.TemporaryDirectory() as t:
+        t = Path(t)
+        subprocess.run(["wla-huc6280", "-o", t / "a.o", src.name], cwd=src.parent, check=True)
+        (t / "a.link").write_text("[objects]\n%s\n" % (t / "a.o"))
+        subprocess.run(["wlalink", "-S", "-r", t / "a.link", t / "a.bin"], check=True, capture_output=True)
+        sym = {}
+        for line in (t / "a.sym").read_text().splitlines():
+            p = line.split()
+            if len(p) == 2 and ":" in p[0]:
+                sym[p[1]] = int(p[0].split(":")[1], 16)
+        return bytearray((t / "a.bin").read_bytes()), sym
+
+
+class Image:
+    """The data track being built. Every code patch names the bytes it replaces."""
+
+    def __init__(self, orig):
+        self.orig, self.d = orig, bytearray(orig)
+
+    def off(self, module, addr):
+        s, _, base = extract.MODULES[module]
+        return s * 2048 + addr - base
+
+    def patch(self, module, addr, old, new):
+        o = self.off(module, addr)
+        old, new = bytes.fromhex(old), bytes.fromhex(new) if isinstance(new, str) else bytes(new)
+        assert self.orig[o:o + len(old)] == old, "%s %04X: %s" % (module, addr, self.orig[o:o + len(old)].hex())
+        assert len(new) <= len(old), (module, hex(addr))
+        self.d[o:o + len(new)] = new
+
+
+def engine(img, pairs):
+    code, sym = assemble(ROOT / "tools/asm/vwf.s")
+    assert sym["code_end"] <= sym["widths"]
+    w, rows = font.tables()
+    for name, data in (("widths", w), ("pairs", en.pair_table(pairs)), ("font", rows)):
+        o = sym[name] - 0xC000
+        code[o:o + len(data)] = data
+    assert len(code) == 0x2000
+    o = ENGINE_SECTOR * 2048
+    img.d[o:o + 0x2000] = code
+
+    # main: after script module A is read at game start, read the engine to bank $85 the same way
+    loader = bytes.fromhex(
+        "20A88A"            # JSR $8AA8
+        "432048"            # TMA #$20 / PHA
+        "64FCA90285FD" "A9%02X85FE" "A90585FFA98585FAA90485F864F9"  # sector, MPR5, bank $85, 4 sectors
+        "2009E0C900D0E1"    # JSR CD_READ / CMP #0 / BNE retry
+        "68532060" % (ENGINE_SECTOR & 0xFF))
+    assert loader[35] == 0xD0 and 37 + loader[36] - 256 == 6, "the retry goes back to STZ $FC"
+    align = bytes.fromhex(
+        "AD4320C910" "9006" "290F1A8D4320" "AD442060")  # a half-used cell counts as used; returns LDA $2044
+    at_align = MAIN_CODE + len(loader)
+    img.patch("main", 0x3E54, "20A88A", b"\x20" + MAIN_CODE.to_bytes(2, "little"))
+    # sys1: print loop. The new token routine moves the pen itself.
+    img.patch("sys1", 0xAE28, "2072B02044AE80E6", "2072B080E9EAEAEA")
+    img.patch("sys1", 0xB072, "20AE7E85F98D59B4E6A0D002E6A120AE7E85F88D5AB4E6A0D002E6A1",
+              "434048" "A9855340" "2000C0" "685340" "B00160" "4405" "4C44AE" + "EA" * 7)
+    img.patch("sys1", 0xB14C, "AD4420", b"\x20" + at_align.to_bytes(2, "little"))
+    # sys2: titles centred by counting two-byte characters; the English carries its own spaces
+    img.patch("sys2", 0xDA8D, "20A1DAAD4120", "9C43204C4F7F")
+    return loader + align
+
+
+def english(name, marker, missing):
+    """{group id: (English or None, string ids, Japanese)}"""
+    src = en.read_tsv(en.EN / (name.split("_")[0] + ".tsv"))
+    out = {}
+    for gid, ids, jp in groups.groups(name):
+        t = src.pop(gid.split("_")[1], None)
+        if marker:
+            t = "[%s]" % gid[-4:]
+            if name.startswith("scn"):
+                t += " The quick brown fox jumps over the lazy dog. 0123456789"
+            m = en.TAIL.search(jp)
+            t += m[1] if m else ""
+        elif t is None:
+            missing.append(gid)
+        out[gid] = (t, ids, jp)
+    assert not src, "%s.tsv: unknown ids %s" % (name, list(src)[:5])
+    return out
+
+
+def place(blobs, free):
+    """First fit, biggest first; equal strings share one copy. {id: address}"""
+    free = [list(r) for r in free]
+    where, seen = {}, {}
+    for k, b in sorted(blobs.items(), key=lambda x: (-len(x[1]), x[0])):
+        if b in seen:
+            where[k] = seen[b]
+            continue
+        r = next((r for r in free if r[1] - r[0] >= len(b)), None)
+        if r is None:
+            raise SystemExit("no room for %s (%d bytes), %d left in pieces" % (k, len(b), sum(q[1] - q[0] for q in free)))
+        where[k] = seen[b] = r[0]
+        r[0] += len(b)
+    return where, sum(r[1] - r[0] for r in free)
+
+
+def merged(ranges):
+    out = []
+    for a, b in sorted(ranges):
+        if out and a <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], b)
+        else:
+            out.append([a, b])
+    return out
+
+
+def build(marker=False, allow_missing=False, out=ROOT / "build/en"):
+    iso = original()
+    img = Image(iso)
+    missing, texts, rows = [], {}, {}
+    sub = {}
+    for name in extract.MODULES:
+        rows[name] = {r["id"]: r for r in extract.strings(iso, name)}
+        for gid, (t, ids, jp) in english(name, marker, missing).items():
+            texts[gid] = [name, t, ids, jp]
+    # what {name:XX} and {call:XXXX} print, to measure lines
+    table = img.off("main", 0x84F7)
+    for i in range(0x23):
+        k = "main_%04X" % int.from_bytes(iso[table + 2 * i:table + 2 * i + 2], "little")
+        if k in texts and texts[k][1] is not None:
+            sub["{name:%02X}" % i] = texts[k][1]
+    final = {}
+    for gid, (name, t, ids, jp) in texts.items():
+        if t is None:
+            for i in ids:
+                final[i] = (name, None)
+            continue
+        local = dict(sub)
+        local.update({"{call:%s}" % k[-4:]: v[1] if marker else en.compose(v[3], v[1]) for k, v in texts.items()
+                      if v[0] == name and v[1] is not None})
+        s = t if marker else en.compose(jp, t)
+        hand = t.startswith("~~")
+        final[ids[0]] = (name, s if hand or marker and not name.startswith("scn") else en.layout(s, sub=local))
+        for i in ids[1:]:
+            final[i] = (name, "")
+    if missing and not allow_missing:
+        raise SystemExit("%d messages without English, e.g. %s" % (len(missing), missing[:5]))
+    pairs = en.train(s for _, s in final.values() if s)
+    main_code = engine(img, pairs)
+    report = []
+    for name in extract.MODULES:
+        base = extract.MODULES[name][2]
+        blobs = {}
+        for i, r in rows[name].items():
+            s = final[i][1]
+            blobs[i] = (textfmt.encode_jp(r["jp"]) if s is None else en.encode(s, pairs) + b"\0")
+            assert len(blobs[i]) < 0x1F0, "%s: %d bytes, the script text window holds 512" % (i, len(blobs[i]))
+        if name.startswith("scn"):
+            free = [[min(r["at"] for r in rows[name].values()), extract.MODULES[name][1] * 2048]]
+        else:
+            free = merged([r["at"], r["end"]] for r in rows[name].values())
+        if name == "main":
+            free[0][0] += len(main_code)
+            o = img.off(name, MAIN_CODE)
+            assert free[0][0] < free[0][1]
+        where, left = place(blobs, free)
+        m0 = img.off(name, base)
+        for a, b in free:
+            img.d[m0 + a - base:m0 + b - base] = bytes(b - a)
+        for i, b in blobs.items():
+            img.d[m0 + where[i] - base:m0 + where[i] - base + len(b)] = b
+        if name == "main":
+            img.d[o:o + len(main_code)] = main_code
+        for i, r in rows[name].items():
+            for kind, at in r["refs"]:
+                lo, hi = where[i] & 0xFF, where[i] >> 8
+                old = r["at"]
+                step = 4 if kind == "imm" else 1
+                if kind == "call":              # inside a string that moved: found again below
+                    continue
+                assert iso[m0 + at] == old & 0xFF and iso[m0 + at + step] == old >> 8, (i, kind, hex(at))
+                img.d[m0 + at], img.d[m0 + at + step] = lo, hi
+        # {call:XXXX} tokens carry the original address: turn it into the new one
+        for i, b in blobs.items():
+            p, end = m0 + where[i] - base, m0 + where[i] - base + len(b) - 1
+            while p < end:
+                c = img.d[p]
+                if c == 1:
+                    old = "%s_%02X%02X" % (name, b[p + 2 - (m0 + where[i] - base)], b[p + 1 - (m0 + where[i] - base)])
+                    img.d[p + 1], img.d[p + 2] = where[old] & 0xFF, where[old] >> 8
+                if c < 0x20:
+                    p += 1 + textfmt.CODES[c][1]
+                else:
+                    p += 2 if 0x81 <= c <= 0x9F or 0xE0 <= c <= 0xEA else 1
+        report.append("%s %d" % (name, left))
+    extra(img, iso)
+    cue, changed = disc.build(bytes(img.d), out, iso)
+    print("%d messages missing; bytes left: %s" % (len(missing), ", ".join(report[:12])))
+    print("wrote %s (%d sectors changed)" % (cue, changed))
+    return cue
+
+
+def extra(img, iso):
+    """Later steps: graphics, subtitles, staff roll."""
+
+
+if __name__ == "__main__":
+    a = argparse.ArgumentParser()
+    a.add_argument("--marker", action="store_true")
+    a.add_argument("--allow-missing", action="store_true")
+    a.add_argument("--out", default=str(ROOT / "build/en"))
+    a = a.parse_args()
+    build(a.marker, a.allow_missing, Path(a.out).resolve())
