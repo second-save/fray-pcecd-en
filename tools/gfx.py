@@ -1,6 +1,7 @@
 """gfx.py: Japanese text drawn as graphics -> English. apply(img) edits the data track image of tools/build.py.
 
 Small letters: 5x7 pixels, proportional, drawn for this project (SMALL below)."""
+import font
 SMALL = """
 S .###. #.... #.... .##.. ...#. ...#. ###..
 t .#. .#. ### .#. .#. .#. ..#
@@ -81,5 +82,38 @@ def status(img):
             img.d[at + 2 * i:at + 2 * i + 2] = (tile + i | pal << 8).to_bytes(2, "little") if i < n else blank
 
 
+# loading picture in the boot program: map 32 cells wide, the text is its first two rows, cells 0-15, then a heart
+BANNER_MAP, BANNER_TILES = 0x14E8, 0x17BC           # disc offsets; first tile = $700
+BANNER = "Just a moment"
+
+
+def banner(img):
+    """white letters with the blue edge of the original (colours 15 and 5) in the 28 tiles of its letters"""
+    cells = [img.orig[BANNER_MAP + 64 * r + 2 * c] for r in range(2) for c in range(16)]        # low bytes of $07xx
+    tiles = sorted(set(cells))
+    assert len(tiles) == 28 and all(img.orig[BANNER_MAP + 64 * r + 2 * c + 1] == 7 for r in range(2) for c in range(16))
+    px = [[0] * 112 for _ in range(16)]
+    x = 110 - sum(font.WIDTH[c] + 1 for c in BANNER)
+    assert x > 0
+    ink = set()
+    for ch in BANNER:
+        for r, row in font.GLYPHS[ch][1].items():
+            ink |= {(r + 2, x + i) for i, c in enumerate(row) if c == "#"}
+        x += font.WIDTH[ch] + 1
+    for y, x in ink:
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                px[y + a][x + b] = 5
+    for y, x in ink:
+        px[y][x] = 15
+    for r in range(2):
+        for c in range(16):
+            t = tiles[14 * r + c - 2] if c > 1 else 0
+            img.d[BANNER_MAP + 64 * r + 2 * c] = t
+            if t:
+                tile_put(img.d, BANNER_TILES + 32 * t, [row[8 * c - 16:8 * c - 8] for row in px[8 * r:8 * r + 8]])
+
+
 def apply(img):
     status(img)
+    banner(img)

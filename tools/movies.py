@@ -29,7 +29,7 @@ PROGRAMS = {
         (21, 15516, [(15537, 16736), (16765, 17674), (17703, 19844), (19872, 20991), (21014, 23445), (23492, 23891),
                      (23917, 24316), (24355, 24921), (24960, 25600), (25640, 26300), (26340, 28000)])]),
 }
-NARROW = {(4, 9), (4, 8)}                   # scenes 256 pixels wide, all others 320: (track, scenes left)
+NARROW = {(4, 9), (4, 8), (5, 2)}                   # scenes 256 pixels wide, all others 320: (track, scenes left)
 # scenes whose own sprites leave no room in the lines of the text (tools/lua/slots.lua; the machine shows 16 of 16 pixels a
 # line): the text goes in the map, in the black strip below the picture. (track, scenes left): map row
 STRIP = {(4, 4): 25, (4, 3): 25, (18, 5): 25, (18, 4): 25, (18, 1): 25, (20, 6): 25, (20, 4): 52,
@@ -59,9 +59,10 @@ def page(rows, w, pal, first, ground=0):
     return out
 
 
-def sprite_rows(rows, vram):
-    """rows: (text, colour, pen, row of 16 pixels) for blocks of four 32x64 sprites"""
+def sprite_rows(rows, vram, n):
+    """rows: (text, colour, pen, row of 16 pixels) for blocks of four 32x64 sprites, n rows; the rest are emptied"""
     out = b""
+    rows = [("", 0, 0, r) for r in range(n) if r not in [x[3] for x in rows]] + rows
     for text, colour, pen, r in rows:
         assert width(text) + pen <= 128, text
         out += struct.pack("<BHBBB", 3, vram + r // 4 * 0x800 + r % 4 * 0x80, 4, colour, pen) + text.encode() + b"\0"
@@ -96,17 +97,17 @@ CARDS = {
     (21, 9): wipe(22, 1, 16, 25, 0x3100) + sprite_rows([
         ("Game Design", HEAD, 0, 1), ("Yasuhiko Nakatsu", NAME, 16, 2), ("Hitoshi Suenaga", NAME, 16, 3),
         ("Main Program", HEAD, 0, 4), ("Katsumi Ito", NAME, 16, 5), ("Sub Program", HEAD, 0, 6), ("Go Tanaka", NAME, 16, 7),
-        ("Visual Design", HEAD, 0, 8), ("Yasumitsu Okuda", NAME, 16, 9)], 0x3000) + page([
-        ("Music", HEAD, 22, 3), ("Tadahiro Nitta", NAME, 29, 3), ("Voice Editing", HEAD, 22, 5),
-        ("Yasufumi Fukuda", NAME, 29, 7), ("Scenario", HEAD, 22, 9), ("Masato Izumi", NAME, 29, 9),
-        ("Visuals", HEAD, 22, 11), ("Hitoshi Suenaga", NAME, 29, 11), ("Kenzo Furuya", NAME, 29, 13),
-        ("Yasumitsu Okuda", NAME, 29, 15), ("Map Design", HEAD, 22, 17), ("Hitoshi Suenaga", NAME, 29, 17)],
+        ("Visual Design", HEAD, 0, 8), ("Yasumitsu Okuda", NAME, 16, 9)], 0x3000, 12) + page([
+        ("Music", HEAD, 22, 2), ("Tadahiro Nitta", NAME, 29, 2), ("Voice Editing", HEAD, 22, 4),
+        ("Yasufumi Fukuda", NAME, 29, 6), ("Scenario", HEAD, 22, 8), ("Masato Izumi", NAME, 29, 8),
+        ("Visuals", HEAD, 22, 10), ("Hitoshi Suenaga", NAME, 29, 10), ("Kenzo Furuya", NAME, 29, 12),
+        ("Yasumitsu Okuda", NAME, 29, 14), ("Map Design", HEAD, 22, 16), ("Hitoshi Suenaga", NAME, 29, 18)],
         (22, 40), 3, 0x500, 0xFF),
     (21, 8): wipe(1, 8, 18, 11, 0x4100) + page([
         ("Publicity and Sales", HEAD, 1, 8), ("Etsuko Higuchi", NAME, 5, 10), ("Hideaki Ito", NAME, 5, 12),
         ("Manual Design", HEAD, 1, 15), ("Motohiro Kozuka", NAME, 5, 17)], (1, 19), 4, 0x400, 0xFF),
     (21, 7): wipe(22, 7, 16, 13, 0x4100) + sprite_rows([
-        ("Produced by", HEAD, 32, 1), ("Micro Cabin Co., Ltd.", NAME, 8, 2)], 0x3000) + page([
+        ("Produced by", HEAD, 32, 1), ("Micro Cabin Co., Ltd.", NAME, 8, 2)], 0x3000, 4) + page([
         ("Special Thanks", HEAD, 22, 7), ("Toshihide Saito", NAME, 25, 9), ("Koji Yamada", NAME, 25, 11),
         ("Yasuhiro Jinnouchi", NAME, 25, 13), ("Executive Producer", HEAD, 22, 16), ("Hitoshi Deguchi", NAME, 25, 18)],
         (22, 40), 4, 0x500, 0xFF),
