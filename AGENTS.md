@@ -8,6 +8,7 @@ Start every session with `docs/status.md`. User rulings: `docs/decisions.md`. Na
 - Check (also the pre-commit hook; `git config core.hooksPath tools/hooks`): `for t in tests/test_*.py; do python3 -X utf8 $t || exit 1; done`
 - Show script messages in the game, page by page: `python3 -X utf8 tools/tour.py build/en/fray_en.cue work/tour/X --module scnA`
 - Run headless: `[PROBE=name] TM2_FRAMES=.. TM2_KEYS="600-605:run;900-905:run" tools/run_emu.sh CUE /abs/OUTDIR`
+- Release package: `python3 -X utf8 tools/release.py 1.0` -> `dist/`. Screenshots, GIF, trailer: `tools/capture.py clips`, then `python3.14 tools/trailer.py shots|gif|trailer`
 - Contact sheet: `python3.14 $(python3 tools/skill.py)/scripts/sheet.py DIR --cols 4 --out F`
 
 ## Paths

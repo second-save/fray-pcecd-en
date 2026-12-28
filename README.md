@@ -1,12 +1,17 @@
-# Fray CD (Xak Gaiden): English translation (PC Engine Super CD-ROM²)
+# Fray CD: In Magical Adventure - Xak Gaiden (PC Engine), English translation
 
-A fan translation of *In Magical Adventure: Fray CD - Xak Gaiden* (Micro Cabin, 1994) for the PC Engine, the CD version
-of the comic spin-off of the Xak series: the young sorceress Fray leaves the magic academy to follow the hero Latok.
+English fan translation of **Fray CD** (フレイCD サーク外伝, Micro Cabin, 1994, Super CD-ROM²), the comic spin-off of the
+Xak series. Fray has just finished three years at the magic academy to travel with the hero Latok. Then she hears that he
+is wanted as a kidnapper, skips her own graduation and runs off to find out the truth.
+
+![Fray CD in English](docs/media/fray-cd-en.gif)
 
 | | | |
 |---|---|---|
-| ![](docs/media/01_title.png) | ![](docs/media/02_opening.png) | ![](docs/media/03_squid.png) |
-| ![](docs/media/04_pyralis.png) | ![](docs/media/05_shop.png) | ![](docs/media/06_staff_roll.png) |
+| ![Title](docs/media/01_title.png) | ![Opening](docs/media/02_opening.png) | ![Latok](docs/media/03_latok.png) |
+| ![Village](docs/media/04_village.png) | ![Alseides](docs/media/05_alseides.png) | ![Squid](docs/media/06_squid.png) |
+| ![Water dragon](docs/media/07_dragon.png) | ![Volcano](docs/media/08_volcano.png) | ![Pyralis](docs/media/09_pyralis.png) |
+| ![Shop](docs/media/10_shop.png) | ![Status](docs/media/11_status.png) | ![Staff roll](docs/media/12_staff_roll.png) |
 
 ## Translation status
 
@@ -16,28 +21,53 @@ of the comic spin-off of the Xak series: the young sorceress Fray leaves the mag
 | Opening, ending and voiced scenes | Japanese voices, English subtitles |
 | Text drawn as graphics: status screen, loading picture, opening text card | English (redrawn) |
 | Staff roll | English |
-| Shopkeepers' "Welcome!" and "Thank you!", Fray's shout when she teleports | Voice only, no subtitle |
+| Shopkeepers' "Welcome!" and "Thank you!", Fray's shout when she teleports | Japanese voice only |
 
-No honorifics. A new translation from the Japanese. It works with an unmodified System Card 3.0.
+A new translation from the Japanese, without honorifics. It is separate from eadmaster's earlier patch for this game and
+uses none of its script. It is made for an unmodified System Card 3.0.
 
 ## Applying the patch
 
-You need your own dump of the Japanese disc (Redump layout: a `.cue` and 56 tracks). Only Track 02 changes. Its SHA-1
-before patching is `b040ab335de13696adcebe7219a6b441f7068b9f`.
+You need your own dump of the Japanese disc (Redump layout: one `.cue` and 56 tracks). Only Track 02 changes.
 
-    xdelta3 -d -s "In Magical Adventure - Fray CD - Xak Gaiden (Japan) (Track 02).bin" fray-cd-en.xdelta "Track 02 English.bin"
+| Track 02 | Size | CRC32 | MD5 | SHA-1 |
+|---|---|---|---|---|
+| Original | 7,632,240 | `f4306872` | `c5421b0308124f096d15dc2dbf458d4c` | `b040ab335de13696adcebe7219a6b441f7068b9f` |
+| Patched | 7,632,240 | `fc2fdc97` | `650070cf135caf233dbf81493641e241` | `70fb78e38ac40488495b1f37107e8f6d3533ed6a` |
 
-Give the result the name of the original Track 02 and start the original `.cue`.
+Download the zip from the [Releases page](https://github.com/second-save/fray-pcecd-en/releases/latest) and apply
+`fray-cd-en.xdelta` with [Delta Patcher](https://github.com/marco-calautti/DeltaPatcher) or
+[xdelta3](https://github.com/jmacd/xdelta):
+
+```
+xdelta3 -d -s "In Magical Adventure - Fray CD - Xak Gaiden (Japan) (Track 02).bin" fray-cd-en.xdelta "Track 02 English.bin"
+```
+
+Give the result the name of the original Track 02 (keep a copy of the original) and start the original `.cue`.
+
+## Known issues
+
+- Tested in the Mesen emulator only, not on real hardware. The story messages, the shops, saving and loading, both movies and
+  the start of three boss fights were checked on screen, but the game was not played through from start to finish.
+- The subtitles were written from speech recognition of the voices, so a few lines may be slightly off.
+- One staff name, Hideaki Ito (栄晃), is a best reading of the kanji.
+
+Please [report](https://github.com/second-save/fray-pcecd-en/issues) anything odd, with a screenshot.
 
 ## Building from source
 
-Put the dump in `rom/` (see `rom.sha1`), extract the data track to `work/t02.iso` with `tools/bin2iso.py`, then:
+Put your dump in `rom/` (see `rom.sha1`) and turn the data track into `work/t02.iso` with `tools/bin2iso.py`, then:
 
-    python3 -X utf8 tools/build.py          # build/en/fray_en.cue
-    python3 -X utf8 tools/release.py 1.0    # dist/: patch and README
+```
+python3 -X utf8 tools/build.py          # build/en/fray_en.cue
+python3 -X utf8 tools/release.py 1.0    # dist/: patch and README
+```
 
-Needs Python 3 and wla-huc6280; `xdelta3` for the release. The Japanese text and game data are not in this repository.
+Needs Python 3 and wla-huc6280; xdelta3 for the release. How the disc works: `docs/re/README.md`. The Japanese script is
+not in this repository.
 
-## Credits
+Unofficial fan work, not affiliated with the game's owners. No game data is included in this repository; do not ask for ROMs
+or pre-patched images. Translated with AI assistance (Claude) and checked in the emulator. Code: MIT. Fonts:
+`docs/fonts.md`.
 
-Translation and tools: second-save. The game belongs to its owners. Code: MIT. Support: [Ko-fi](https://ko-fi.com/second_save)
+If you enjoy it: [ko-fi.com/second_save](https://ko-fi.com/second_save)

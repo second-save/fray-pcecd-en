@@ -12,6 +12,7 @@ tools/*/
 !tools/hooks/
 !tools/asm/
 !tools/font/
+!tools/fonts/
 *.sfc
 *.smc
 *.gba
