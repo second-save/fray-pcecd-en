@@ -16,7 +16,7 @@ for name in extract.MODULES:
     for r in extract.strings(iso, name):
         assert textfmt.encode_jp(r["jp"]) == m[r["at"] - base:r["end"] - base], r["id"]
         n += 1
-assert n == 2116, n
+assert n == 2117, n
 
 # every pair code decodes to the letters it stands for
 text = "Where is Latok? The quick brown fox{n}waits for the other fox{w}{c}"

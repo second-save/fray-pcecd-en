@@ -61,8 +61,10 @@ letter: sec
         sbc #$20
         tax
         lda widths.w,x
-        ldy BOLD             ; bold is one pixel wider
+        ldy BOLD             ; bold is one pixel wider, up to the 8 of the mask table (m w M W stay)
         beq +
+        cmp #$08
+        bcs +
         .db $1A             ; inc a
 +        sta adv.w
         jsr draw

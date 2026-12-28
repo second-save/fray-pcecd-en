@@ -99,7 +99,7 @@ def bank_strings(m, base, name):
         for x in range(len(m) - 3):
             a, b = word(x), word(x + 2)
             ra, rb = text_at(a), text_at(b)
-            if ra and rb and a != b and all(m[t - 1] == 0 or t in refs or x < t < x + 48 for t in (a, b)):
+            if ra and rb and a != b and all(m[t - 1] == 0 or t in refs or x < t < x + 256 for t in (a, b)):
                 add(a, "word", x)
                 add(b, "word", x + 2)
     rows = []

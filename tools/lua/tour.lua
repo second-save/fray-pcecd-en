@@ -69,5 +69,5 @@ emu.addMemoryCallback(function()
 end, emu.callbackType.exec, LOOP, LOOP)
 -- the print returned: the stub's last JMP
 emu.addMemoryCallback(function()
-  if busy and not pending then pending = { "end", 3 } end
+  if busy and not pending then pending = { "end", 20 } end
 end, emu.callbackType.exec, STUB + 33, STUB + 33)
