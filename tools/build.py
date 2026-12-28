@@ -19,6 +19,7 @@ import extract
 import font
 import gfx
 import groups
+import movies
 import textfmt
 import voices
 
@@ -322,8 +323,9 @@ def build(marker=False, allow_missing=False, out=ROOT / "build/en"):
                     p += 2 if 0x81 <= c <= 0x9F or 0xE0 <= c <= 0xEA else 1
         report.append("%s %d" % (name, left))
     gfx.apply(img)
+    report += movies.apply(img, assemble)
     cue, changed = disc.build(bytes(img.d), out, iso)
-    print("%d messages missing; bytes left: %s" % (len(missing), ", ".join(report[:13])))
+    print("%d messages missing; bytes left: %s" % (len(missing), ", ".join(report)))
     print("wrote %s (%d sectors changed)" % (cue, changed))
     return cue
 
