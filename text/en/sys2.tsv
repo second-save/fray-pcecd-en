@@ -1,0 +1,127 @@
+# Shops, inn, menus, town talk (module sys2). Format: top of tools/en.py. Window: 240 px, 6 lines.
+A7E0	~~{n}Price:
+A89C	(fixed text, see tools/build.py)
+A8B7	~~\144
+AB1F	{call:B897}Staying the night?//You never know what might happen, so it's best to stay here often.{call:ABFA}{w}{c}
+AB79	{call:B888}Staying the night?//Let me write down the record of your journey.{call:ABFA}{w}{c}
+ABB9	{call:B873}Yes, yes, stay as long as you like. Heeheehee.{call:ABFA}{w}{c}
+ABFA	~~{n}That will be 100 G.
+AC2D	The {name:00}, is it?//It isn't all that powerful, but it's handy for attacking enemies from afar.
+AC7F	The {name:03}, is it?//It lacks power, but its shots pierce enemies and fly a long way.
+ACC1	The {name:09}, is it?//It's powerful, but the drawback is that you have to be close to the enemy to hit.
+AD08	{name:0C} magic, is it?//Three flames each fly at an enemy. Don't expect too much power from it.
+AD68	{name:0D} magic, is it?//It drops three lightning bolts on the enemies near you. It's quite powerful.
+ADC8	The {name:13}, eh?//It breaks kinda easily, but it'll be a real friend to you. How about it?
+AE0E	{name:1C}, eh?//For a little scratch, one of these'll fix you right up. How about it?
+AE50	{name:1D}, eh?//For deep wounds, you gotta eat somethin' hearty like this.
+AE94	The {name:1E}, eh?//It'll cost you a pretty penny, but I guarantee it works. Come and get one when you've got the cash.
+AEF8	The {name:01}!//It fires not one, but TWO magic arrows. Please call it “Arry Two”!
+AF43	The {name:04}!//Lightning flies in three directions in front of you. I call it “Thundy Two”!
+AFA2	The {name:06}!//It's weak, but it fires in three directions in front of you, so it's super handy.
+AFDE	{name:0C} magic!//Not one, not two, but three flames come out, and they're sooo cute. Would you like one?
+B028	{name:0D} magic!//I hate thunder!//But this one is actually pretty powerful, you know.
+B071	{name:0F} magic! The dragon is super cool. You'll want to show it off when you have friends over.
+B0DE	The {name:02}...//It fires three magic arrows.//Three of them! Three!{wait:14} How about it?
+B116	The {name:05}...//Lightning flies in all four directions. That piercing sensation is simply irresistible.
+B16A	The {name:07}...//It's nice that it fires in three directions, but it leaves me wanting more. One for your collection?
+B1B7	The {name:0A}...//For those who like to fight wild and dive right into the enemy's arms. Ooh, it gives me shivers.
+B217	{name:0E} magic...//It summons a water dragon.//It's quite flashy, so you might want to own at least one.
+B272	{name:0F} magic...//This spell calls forth a dragon of flame. Its passionate, burning fire is so very manly.
+B2C4	{name:10} magic...//It causes a giant tidal wave. It won't harm houses or nature, so use it all you want.
+B31E	{name:11} magic... It attacks by raining down lots and lots of stars. Rather surreal, don't you think?
+B381	The {name:13}, is it?//It is a tad unreliable, but better than nothing, I suppose.//Will you be buying it?
+B3DA	The {name:14}, is it?//It should be a strong ally on your dangerous journey.
+B412	{name:1C}, is it?//Eat it and you will feel lively again. How about it?
+B442	{name:1D}, is it?//“Better safe than sorry,” as they say. You should always carry at least this much with you.
+B4A6	The {name:1E}, is it?//It costs a potion of your savings... Get it?//Oh? Not to your liking?
+B4F4	, is it?//Ooh, you got a good eye, miss!//I'll give you a real good deal, so buy all you like!
+B544	Will you buy it?
+B551	Will you sell it?
+B55E	You can't carry any more.
+B578	You don't have enough gold.
+B58A	There isn't enough backup memory.
+B5AB	~~:{n}
+B5AF	~~ purchased.{w}
+B5BD	~~ sold.{w}
+B5CB	~~{spd:00}\240
+B5EC	You have nothing to sell.
+B602	~~ G is my offer.
+B613	You already have that.
+B625	~~{spd:07}...{spd:05}
+B64A	Going somewhere?//{wait:14}It's dangerous, so please don't leave town.
+B69E	You take good care of your money, young lady.
+B6D7	{call:B897}Oh, a girl this time.{wait:14} The last customer was a handsome boy, so I got my hopes up. Tsk.
+B73D	Looking for a rod?{wait:14} Would you like some {name:0F} magic to go with that?
+B78E	{call:B888}You must be tired.//{wait:14}Please have a good rest here.
+B7CA	It seems there are some disturbing rumors going around town lately.{wait:14} It worries me.
+B816	{call:B873}{spd:07}My, my, what a pretty young lady.{wait:14} It's like looking at myself 20 years ago.
+B873	@
+B888	@
+B897	@
+B8A6	Millie
+B8AD	~~{col:0A}Millie:{col:0F}
+B8B9	@
+B8C8	@
+B8D9	@
+B8E6	@
+B8F7	Latok
+B8FE	~~hero Latok
+B906	~~Latok Kart
+B912	~~monsters
+B925	{call:B8AD}Grandpa!//I'm home.{w}{c}{call:B8B9}Welcome back, Millie.{w}{c}{call:B8C8}Pardon me.{w}{c}{call:B8B9}Ah, welcome. What might you be looking for?{w}{c}{call:B8C8}Um...//I heard there's something called “{name:1A}” in this town.{w}{c}{call:B8B9}My, that medicine?//Now, do I have any left?//I won't know until I look, so could you give me a little time?{w}{c}{call:B8C8}I see.//Then, yes, please.{w}{c}
+BA60	{call:B8B9}Oh, sorry to keep you waiting.{w} {wait:14}I had some, though it was the very last one. Here, take it.{w}{n}{num:1A}{c}{call:B8C8}Thank you very much.//How much is it?{w}{c}{call:B8B9}Oh, never mind that.//More importantly, someone is ill, yes? Hurry and take it to them.{w}{c}{call:B8C8}Th-thank you so much. Well then, goodbye.{w}{c}{call:B8B9}Take care, now.{w}{c}
+BB86	{call:B8B9}Millie may not look it, but she gets lonelier than most.{wait:14} If you don't mind, please keep her company.
+BBE1	{call:B8B9}Have you seen Millie anywhere?{wait:14} I was going to send her on a little errand.
+BC30	{call:B8AD}You can't fool me by talking like that!|I'm not a child anymore!//{wait:14}And stop calling me “little Millie,” too.{w}{c}{call:B8C8}Um, okay then... Millie. Let me ask you something.//Do you know where I can find “{name:1A}”?{w}{c}{call:B8C8}If you tell me, I'll listen to what you have to say.{w}{c}{call:B8AD}Oh, that? We might have some at my house.{w}{c}{call:B8C8}Whaaat, really?!{w}{c}{call:B8AD}Yeah! My family runs the item shop.//It's right nearby, so why don't you drop in?{w}{c}{call:B8C8}Thanks, Millie! You're a lifesaver.{w}{c}{call:B8AD}I'm coming with you!{w}{c}
+BDD8	{call:B8D9}Yes, yes?//{wait:14}Oh? I don't believe I've seen you before.|My name is Demus, and I am the mayor of this town, Arzal.//{wait:14}What can I do for you?{w}{c}{call:B8C8}Ummm, I'd like you to open the gate on the north side of town.{w}{c}{call:B8D9}The gate?! You had better not go out there.{w}{c}{call:B8C8}Is it that dangerous outside of town?{w}{c}{call:B8D9}Oh, very much so.|Three years ago, thanks to the hero Latok, I thought peace had finally come.|But then the monsters started prowling around again.{w}{c}{call:B8C8}How about this?//{wait:14}I'll get rid of those monsters for you, and in exchange, the gate...{w}{c}{call:B8D9}You?!//{wait:14}Hahaha, you can't be serious.{w}{c}{call:B8C8}How rude!//{wait:14}I'll have you know I once traveled together with the hero Latok himself!{w}{c}{call:B8D9}M-my goodness!//{wait:14}Is that true?{w}{c}{call:B8C8}{spd:08}{col:03}(He saved me when I was hurt in the forest...|and then he carried me piggyback to the hospital in town...|Yeah, at least I'm not lying.){spd:05}{w}{c}{call:B8C8}O-of course it is!{w}{c}{call:B8D9}How reassuring!//Then please, by all means!|I suspect the monsters are coming from the Temple of Alseides to the north...{w}{c}{call:B8C8}Uh, sure,//sure, whatever you say.|Anyway, please take care of the gate for me.{w}{c}{call:B8D9}Oh, one moment. Please take this with you.{w}{n}{n}{num:16}{c}{call:B8C8}What's this?{w}{c}{call:B8D9}This is a spell called Teleport.|It takes you back in an instant to any town you have visited.|{wait:14}Oh, or do you have it already?{w}{c}{call:B8C8}S-{wait:0F}since you're offering, I'll take it.|See you, ahaha.{w}{c}
+C295	{call:B8D9}Oh? Is there something else?{w}{n}{call:B8C8}N-no, not really.
+C2C6	{call:B8D9}You defeated Alseides, you say?!{w} My, my. Just what I expected from someone I believed in.{w}{c}{call:B8C8}...Goodbye.
+C341	{call:B8D9}What can I do for you?{w}{n}{call:B8C8}Um, do you know someone named Latok Kart?{w}{c}{call:B8D9}By Latok Kart, you mean... the hero who defeated the demon Badu?{w}{c}{call:B8C8}Yes, that's him, that's him.{w}{n}{call:B8D9}Unfortunately, I have never met him.|Is he here in this town? Haha, surely not.
+C433	{call:B8D9}The Balnas Volcano?|Until a while ago, it was a busy mine...|Now it is full of monsters, and nobody can go near it.
+C4AB	{call:B8D9}Oh, is something the matter?{w} Wh-wh-what did you say?!//Someone has kidnapped Millie?!{w}{c}{call:B8D9}Why do the young people of our town keep disappearing one after another?
+C54B	{snd:4D}{call:B8E6}{spd:0F}The Scroll of Records!!{snd:4B}{w} {call:B8C8}{spd:0A}Scroll of Records?{w}{c}{call:B8E6}Yes. It's an item the magic academy has only just created. Simply focus your mind on this scroll, and you can come back here any time you like.{w}{c}{call:B8C8}Wow, that's handy.{w}{n}{call:B8E6}Now, Fray, please focus your mind on this scroll.{w}
+C65F	~~Cancel
+C666	~~Items
+C66F	~~Magic
+C674	~~Rods
+C67B	~~Buy
+C682	~~Sell
+C689	~~Buy Items
+C690	~~Sell Items
+C697	~~Buy Magic
+C69E	~~Sell Magic
+C6A5	~~Buy Rods
+C6AC	~~Sell Rods
+C6B3	~~Buy Shields
+C6B9	~~Sell Shields
+C6BF	~~Leave
+C6D1	~~Buy//Sell//Talk//{call:C6BF}
+C701	~~{call:C6A5}//{call:C697}
+C712	~~{call:C6AC}//{call:C69E}
+C72C	~~{call:C6B3}//{call:C689}
+C73D	~~{call:C6B9}//{call:C690}
+C74E	~~Stay the Night//Talk//{call:C6BF}
+C76F	~~Buy//Sell//Save//{call:C65F}
+C78F	~~{call:C6A5}//{call:C697}//{call:C6B3}//{call:C689}
+C7A8	~~{call:C6AC}//{call:C69E}//{call:C6B9}//{call:C690}
+C7C3	=240=- Save -
+C7CE	(fixed text, see tools/build.py)
+C828	~~Use the Scroll//{call:C65F}
+D07D	~~I'm done for...\112
+D08C	~~This is rough...\112
+D09B	~~Hmm...\112
+D0AA	~~No sweat!\112
+D0B9	~~I feel great!\112
+D0DE	=240=- Teleport to which place? -
+D12A	~~\16Arzal
+D139	~~\16Arzal\128Reysia Village
+D156	~~\16Arzal\128Reysia Village//\16Valua
+D182	~~\16Castle Terrace
+D193	~~\16Castle Terrace\128Barrier Tree
+D1AE	~~\16Castle Terrace\128Barrier Tree//\16Prison 1F
+D1D4	~~\16Castle Terrace\128Barrier Tree//\16Prison 1F\128Prison 4F
+D7B8	=192=- FRAY -
+D7C5	~~\64Load//\64New Game
+D7F8	=192=- CONTINUE -
+D80D	~~\32From Start of Stage//\32From Last Save
+D84E	=240=- Saved Games -

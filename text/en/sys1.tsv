@@ -1,0 +1,9 @@
+# Item get messages. tools/build.py patches the routine: it stores the item number at bytes 4 and 7 of BBFF and BC0F.
+B4ED	(fixed text, see tools/build.py)
+BBFF	~~{call:BC42}{name:00}!{tile:00}{w}{col:0F}{spd:05}{n}
+BC0F	~~{call:BC51}{name:00}!{tile:00}{w}{col:0F}{spd:05}{n}
+BC1F	~~{call:BC39} found!{w}{col:0F}{spd:05}{n}
+BC2C	~~{call:BC39} received!{w}{col:0F}{spd:05}{n}
+BC39	~~ Gold
+BC42	~~Got the
+BC51	~~Received the

@@ -1,0 +1,39 @@
+# Item names (table main $84F7). Format: top of tools/en.py
+8537	~~{call:8686}1
+853D	~~{call:8686}2
+8543	~~{call:8686}3
+8549	~~{call:8690}1
+854F	~~{call:8690}2
+8555	~~{call:8690}3
+855B	~~{call:869C}1
+8561	~~{call:869C}2
+8567	~~{call:869C}3
+856D	~~{call:86A8}1
+8573	~~{call:86A8}2
+8579	~~{call:86A8}3
+857F	Fire
+858A	Thunder
+8593	~~Water Dragon
+85A6	~~Flame Dragon
+85B7	~~Big Wave
+85C6	~~Shooting Star
+85DB	~~Flame Bird
+85EA	~~Small{call:86AE}
+85F6	~~Round{call:86AE}
+8602	~~Knight{call:86AE}
+860C	~~Teleport Magic
+861D	~~Seal Key
+8628	Surfboard
+8635	~~Wings of the Gods
+8642	~~Leaf Elixir
+864F	~~Prison Key
+865A	Bread
+865F	Jerky
+8666	~~Gemil Potion
+8677	~~Normal Rod
+8686	~~Arrow{call:86B7}
+8690	~~Thunder{call:86B7}
+869C	~~3-Way{call:86B7}
+86A8	~~{name:0C}{call:86B7}
+86AE	~~ Shield
+86B7	~~ Rod Lv.

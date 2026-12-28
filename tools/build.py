@@ -4,6 +4,7 @@ usage: python3 -X utf8 tools/build.py [--marker] [--allow-missing] [--out DIR]
     --marker         every message shows its own id (to see what each screen prints)
     --allow-missing  untranslated messages stay Japanese instead of failing the build"""
 import argparse
+import re
 import subprocess
 import sys
 import tempfile
@@ -22,7 +23,27 @@ import textfmt
 ROOT = Path(__file__).resolve().parents[1]
 ISO = ROOT / "work/t02.iso"
 ENGINE_SECTOR = 0x240           # 4 sectors after script module A: leftovers no code reads
+SHAPE = {"sys2": {"lines": 6, "over": "{w}{c}"}}     # talk in shops and houses: six lines, no scrolling
 MAIN_CODE = 0x853D              # start of the item names in main: loader and align code go first, names after
+
+
+def sjis(s):
+    return s.encode("cp932")
+
+
+# text the game edits in place, at its original address: (first bytes of the original as a check, new bytes)
+PLACES = ["Arzal", "Reysia Village", "Valua", "Castle Terrace", "Barrier Tree", "Prison 1F", "Prison 4F", "Ritual Altar",
+          "Valua's Feast"]
+FIXED = {
+    # yes/no: the game writes the bold flags and colours at bytes 5, 7, 19 and 21
+    "sys1_B4ED": bytes.fromhex("0F00") + b"  " + bytes.fromhex("04010E0F") + b"Yes " + bytes.fromhex("04000E05") + b"  "
+    + bytes.fromhex("04000E05") + b"No    " + bytes.fromhex("04000E0F0F05") + b"\0",
+    # gold: five Shift-JIS digits go to byte 10
+    "sys2_A89C": bytes.fromhex("0E0F") + b"Gold: " + bytes.fromhex("0E0A") + sjis("\u3000" * 5) + bytes.fromhex("0E0F")
+    + sjis("Ｇ") + bytes.fromhex("0E0F00"),
+    # save list: rows of 23 bytes, the place name (14 bytes) goes to byte 8
+    "sys2_C7CE": b"\n".join(sjis("\u3000\u3000" + d) + b". " + b"-" * 14 for d in "１２３") + b"\0",
+}
 
 
 def original():
@@ -93,6 +114,13 @@ def engine(img, pairs):
     img.patch("sys1", 0xB072, "20AE7E85F98D59B4E6A0D002E6A120AE7E85F88D5AB4E6A0D002E6A1",
               "434048" "A9855340" "2000C0" "685340" "B00160" "4405" "4C44AE" + "EA" * 7)
     img.patch("sys1", 0xB14C, "AD4420", b"\x20" + at_align.to_bytes(2, "little"))
+    # item get message: only the template is printed, with the item number at its bytes 4 (name) and 7 (icon)
+    img.patch("sys1", 0xBB75, "A5B70A1869F785F862698485F9B2F885A0A001B1F885A1204F7F",
+              "8018" "A5B7A00491A0A00791A0" "4C4F7F")
+    img.patch("sys1", 0xBBA4, "A5B7A00391A0204F7F60", "4C77BB")
+    # sys2: place names of the save list
+    old = "アーザルの町　レイジアの村　ヴァルアの町　空中城テラス　結界樹の下　　牢屋１階　　　牢屋４階　　　いけにえの祭壇ヴァルアの祝宴"
+    img.patch("sys2", 0xD89B, sjis(old).hex(), b"".join(p.encode().ljust(14) for p in PLACES))
     # sys2: titles centred by counting two-byte characters; the English carries its own spaces
     img.patch("sys2", 0xDA8D, "20A1DAAD4120", "9C43204C4F7F")
     return loader + align
@@ -100,10 +128,13 @@ def engine(img, pairs):
 
 def english(name, marker, missing):
     """{group id: (English or None, string ids, Japanese)}"""
-    src = en.read_tsv(en.EN / (name.split("_")[0] + ".tsv"))
+    src = en.read_tsv(en.EN / (name + ".tsv"))
+    common = en.read_tsv(en.EN / "common.tsv")
     out = {}
     for gid, ids, jp in groups.groups(name):
         t = src.pop(gid.split("_")[1], None)
+        if t is None:
+            t = common.get(re.sub(r"\{[^}]*\}|［[^］]*］", "", jp))
         if marker:
             t = "[%s]" % gid[-4:]
             if name.startswith("scn"):
@@ -168,14 +199,19 @@ def build(marker=False, allow_missing=False, out=ROOT / "build/en"):
         local.update({"{call:%s}" % k[-4:]: v[1] if marker else en.compose(v[3], v[1]) for k, v in texts.items()
                       if v[0] == name and v[1] is not None})
         s = t if marker else en.compose(jp, t)
-        hand = t.startswith("~~")
-        final[ids[0]] = (name, s if hand or marker and not name.startswith("scn") else en.layout(s, sub=local))
+        hand = t.startswith(("~~", "=="))
+        final[ids[0]] = (name, s if hand or marker and not name.startswith("scn") else en.layout(s, sub=local, **SHAPE.get(name, {})))
         for i in ids[1:]:
             final[i] = (name, "")
     if missing and not allow_missing:
         raise SystemExit("%d messages without English, e.g. %s" % (len(missing), missing[:5]))
     pairs = en.train(s for _, s in final.values() if s)
     main_code = engine(img, pairs)
+    for k, b in FIXED.items():
+        name, r = final.pop(k)[0], rows[k.split("_")[0]].pop(k)
+        assert len(b) == r["end"] - r["at"], (k, len(b), r["end"] - r["at"])
+        o = img.off(name, r["at"])
+        img.d[o:o + len(b)] = b
     report = []
     for name in extract.MODULES:
         base = extract.MODULES[name][2]
@@ -183,7 +219,7 @@ def build(marker=False, allow_missing=False, out=ROOT / "build/en"):
         for i, r in rows[name].items():
             s = final[i][1]
             blobs[i] = (textfmt.encode_jp(r["jp"]) if s is None else en.encode(s, pairs) + b"\0")
-            assert len(blobs[i]) < 0x1F0, "%s: %d bytes, the script text window holds 512" % (i, len(blobs[i]))
+            assert len(blobs[i]) < 0x1F0 or not name.startswith("scn"), "%s: %d bytes, the script text window holds 512" % (i, len(blobs[i]))
         if name.startswith("scn"):
             free = [[min(r["at"] for r in rows[name].values()), extract.MODULES[name][1] * 2048]]
         else:

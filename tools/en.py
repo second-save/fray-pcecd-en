@@ -8,6 +8,9 @@ text/en/<module>.tsv: one message a line, `id<TAB>English`. # starts a comment l
     {..}     any control code of tools/textfmt.py. Codes at the very end of the Japanese ({w}{c}...) are added
              by themselves when the English has no code at its end.
     ~~ at the start = lay out by hand: no wrap, no added codes; // breaks lines
+    == at the start = every line centred in the window, no wrap; =192= the same for a window 192 px wide
+    \\128 (in ~~ text) = spaces up to pixel 128 of the line
+Codes in front of the Japanese (colour, speed) are kept too.
 layout(): wraps to the window, never more than `lines` new lines between two waits."""
 import re
 import sys
@@ -22,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EN = ROOT / "text/en"
 TOK = re.compile(r"\{[^}]*\}|.", re.S)
 TAG = re.compile(r"^((?:\{[^}]*\})*)［([^］]+)］((?:\{(?!n)[^}]*\})*)")
+LEAD = re.compile(r"^(?:\{(?:col|spd|sh|snd):..\})+")
 TAIL = re.compile(r"((?:\{(?:w|c|n|wait:..|spd:..|snd:..|col:..)\})+)$")
 PAIR_CODES = list(range(0xA0, 0xE0)) + list(range(0xEB, 0x100))
 SPEED = {0x05: 3, 0x07: 4, 0x0A: 5, 0x0C: 6, 0x0F: 8}      # English has twice the letters: halve the letter delay
@@ -62,24 +66,50 @@ def width(text, sub=None):
     return n
 
 
+def centred(text, px):
+    out = []
+    for row in text.split("{n}"):
+        code, body = re.match(r"((?:\{[^}]*\})*)(.*)", row, re.S).groups()
+        out.append(code + " " * max(0, round((px - width(body)) / 2 / font.WIDTH[" "])) + body)
+    return "{n}".join(out)
+
+
+def padded(text):
+    out = []
+    for row in text.split("{n}"):
+        parts = re.split(r"\\(\d+)", row)
+        s = parts[0]
+        for px, more in zip(parts[1::2], parts[2::2]):
+            assert width(s) <= int(px), row
+            s += " " * round((int(px) - width(s)) / font.WIDTH[" "]) + more
+        out.append(s)
+    return "{n}".join(out)
+
+
 def compose(jp, en):
     """English message with the codes it takes from the Japanese (see the module text)."""
     if en.startswith("~~"):
-        return en[2:].replace("//", "{n}")
+        return padded(en[2:].replace("//", "{n}"))
+    t = TAIL.search(jp)
+    lead = LEAD.match(jp)
+    c = re.match(r"=(\d*)=", en)
+    if c:
+        return (lead[0] if lead else "") + centred(en[c.end():].replace("//", "{n}"), int(c[1] or 240)) + (t[1] if t else "")
     m = TAG.match(jp)
     tag = ""
     if m:
         assert m[2] in NAMES, "no English for the speaker " + m[2]
         tag = m[1] + NAMES[m[2]] + ":" + m[3] + " "
         en = en if "@" in en else "@" + en
+    elif lead and lead[0] != jp:
+        en = lead[0] + en
     en = en.replace("@", tag).replace("|", "{w}{n}").replace("//", "{n}")
-    t = TAIL.search(jp)
     if t and not TAIL.search(en):
         en += t[1]
     return en
 
 
-def layout(text, px=240, lines=2, sub=None):
+def layout(text, px=240, lines=2, sub=None, over="{w}{n}"):
     """Wrap at spaces. The wait arrow needs a free cell, so a line before {w} is 16 px shorter."""
     out, line, used, count = [], "", 0, 1       # count = lines since the last wait or clear
     words = re.findall(r"\{(?:n|w|c|ask)\}|(?:\{(?!n\}|w\}|c\}|ask\})[^}]*\}|[^ {])+|[ ]|\{", text)
@@ -92,7 +122,7 @@ def layout(text, px=240, lines=2, sub=None):
     for i, w in enumerate(words):
         if w == "{n}":
             if count >= lines and out and not out[-1].endswith("{w}{n}") and "{w}" not in line[-3:]:
-                brk("{w}{n}")
+                brk(over)
                 count = 1
             else:
                 fresh = line.endswith("{w}")
@@ -118,7 +148,7 @@ def layout(text, px=240, lines=2, sub=None):
                         cut, _, last = cut.rpartition(" ")
                         carry = last + " " + carry
                     line = cut
-                    brk("{w}{n}")
+                    brk(over)
                     line, used, count = carry, width(carry, sub), 1
                 else:
                     brk("{n}")
