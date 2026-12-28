@@ -51,7 +51,8 @@ def main():
         at = rows[gid]["refs"][0][1]
         if not is_scn and "［" in rows[gid]["jp"] and rows[gid]["jp"].endswith("}"):
             continue                    # a speaker tag by itself
-        todo.append((gid, m[at] | m[at + 1] << 8))
+        high = 4 if rows[gid]["refs"][0][0] == "imm" else 1     # LDA #lo / STA $A0 / LDA #hi
+        todo.append((gid, m[at] | m[at + high] << 8))
     jobs = min(a.jobs, len(todo))
 
     def run(j):

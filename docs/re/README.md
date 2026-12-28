@@ -29,6 +29,17 @@ Save names: 9 records of 14 bytes at sys2 $D89B (index table $D86B, copied by $D
 Bank $85: proportional printer, font, 85 letter pairs. The high nibble of $2043 = pixel inside the cell. Cell drawing by the game
 (arrow, icons) first moves to a whole cell, so lines before {w} stay 16 px shorter.
 
+## Voice clips
+sys1 $BC60 plays clip $202C (table $BCF9, 0x40 and a few more records), mode in Y: 1 waits for the end, 2 loops (music). English
+subtitles: `subs` in vwf.s, called from the stubs at main $853D and from the frame wait $3C7B. $3C76 waits for the field's screen
+interrupt, which shops switch off: never wait on it in a hook.
+
+## Test shortcuts
+`tools/lua/call.lua` (shop, menu, teleport from the field), `warp.lua` (start on any map), `prints.lua` (strings printed),
+`hang.lua` (where a stopped screen loops).
+
 ## Movies
 Opening data: sectors 0x1D (0x47), 0x65 (0x51), 0xBC (0x15), 0xD1 (0x12). Ending: 0xE6 (0x50), 0x136 (0x36), 0x16C (0x5F), 0x1CB (0x54).
-Picture slideshows over voiced CD audio, no text shown. To reach the ending from boot: `TM2_JMP="C054:C07E:a90085fc"` and both Run presses.
+Picture slideshows over voiced CD audio. English layer: `tools/asm/movie.s` + `tools/movies.py`, one 8 KB image per movie (sectors
+0xB38, 0xB3C) in RAM bank $85: subtitles as sprites (map rows in scenes whose own sprites fill the lines), text cards, staff roll.
+Jump to a part: `PROBE=part PART=2 AT=40EF` (opening) or `AT=4016` (ending). To reach the ending from boot: `TM2_JMP="C054:C07E:a90085fc"` and both Run presses.
