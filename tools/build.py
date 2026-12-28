@@ -235,6 +235,28 @@ def merged(ranges):
     return out
 
 
+def tag_width(texts, gid):
+    """Pixels of a speaker tag printed by itself; 0 for a message that is not one."""
+    if gid is None or texts[gid][1] is None or not re.search(r"］(?:\{[^}]*\})*$", texts[gid][3]):
+        return 0
+    return en.width(en.compose(texts[gid][3], texts[gid][1]))
+
+
+def speakers(iso, name):
+    """{message id: id of the speaker tag} of a map program: it prints both by number, LDA #tag / JSR print / LDA #message /
+    JSR print (CLA for number 0), so the tag takes room on the first line of the message. (A9 62 is the end of an address
+    and a CLA: no table is that long.)"""
+    m, base = extract.image(iso, name), extract.MODULES[name][2]
+    out = {}
+    for f in re.finditer(rb"\x48\xA2\x01\x20\x47\x7F\x68\x0A\xAA\xBD(..)\x85\xA0", m, re.S):
+        table = int.from_bytes(f[1], "little") - base
+        word = lambda i: "%s_%04X" % (name, int.from_bytes(m[table + 2 * i:table + 2 * i + 2], "little"))
+        call = rb"(?:\xA9([^\x62])|\x62)" + re.escape(b"\x20" + (f.start() + base).to_bytes(2, "little"))
+        for x in re.finditer(call + rb"(?=" + call + rb")", m, re.S):
+            out[word(x[2][0] if x[2] else 0)] = word(x[1][0] if x[1] else 0)
+    return out
+
+
 def build(marker=False, allow_missing=False, out=ROOT / "build/en"):
     iso = original()
     img = Image(iso)
@@ -251,6 +273,7 @@ def build(marker=False, allow_missing=False, out=ROOT / "build/en"):
         if k in texts and texts[k][1] is not None:
             sub["{name:%02X}" % i] = texts[k][1]
     final = {}
+    tags = {k: v for name in extract.MODULES if name.startswith("map") for k, v in speakers(iso, name).items()}
     for gid, (name, t, ids, jp) in texts.items():
         if t is None:
             for i in ids:
@@ -261,7 +284,8 @@ def build(marker=False, allow_missing=False, out=ROOT / "build/en"):
                       if v[0] == name and v[1] is not None})
         s = t if marker else en.compose(jp, t)
         hand = t[:1] in ("~", "=")
-        final[ids[0]] = (name, s if hand or marker and not name.startswith("scn") else en.layout(s, sub=local, **SHAPE.get(name, {})))
+        final[ids[0]] = (name, s if hand or marker and not name.startswith("scn") else en.layout(
+            s, sub=local, used=0 if marker else tag_width(texts, tags.get(gid)), **SHAPE.get(name, {})))
         for i in ids[1:]:
             final[i] = (name, "")
     if missing and not allow_missing:

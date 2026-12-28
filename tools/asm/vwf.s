@@ -437,7 +437,7 @@ subs:   dex
         ldy $BCF8           ; the game's own loop: mode 1 waits for the end of the clip
         dey
         bne @end
-@wait:  jsr $3C76
+@wait:  jsr $3C7B           ; frame wait of the BIOS + tick; not $3C76, whose screen interrupt is off in shops
         cla
         jsr $E01B           ; CD_STAT
         cmp #$00

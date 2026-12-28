@@ -16,8 +16,8 @@ a = a.parse_args()
 d = Path(a.dir)
 BOX = (0, 184, 256, 232)
 cells = []
-for p in d.glob("job*/scn*.png"):
-    gid, tag = re.match(r"(scn._[0-9A-F]+)_(\w+)", p.name).groups()
+for p in d.glob("job*/*_*.png"):
+    gid, tag = re.match(r"(\w+?_[0-9A-F]{4})_(\w+)", p.name).groups()
     im = Image.open(p).convert("RGB")
     if im.width != 256:
         im = im.resize((256, round(im.height * 256 / im.width)))

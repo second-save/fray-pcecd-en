@@ -111,9 +111,9 @@ def compose(jp, en):
     return en
 
 
-def layout(text, px=240, lines=2, sub=None, over="{w}{n}"):
-    """Wrap at spaces. The wait arrow needs a free cell, so a line before {w} is 16 px shorter."""
-    out, line, used, count = [], "", 0, 1       # count = lines since the last wait or clear
+def layout(text, px=240, lines=2, sub=None, over="{w}{n}", used=0):
+    """Wrap at spaces. used = pixels already taken on the first line. The wait arrow needs a free cell, so a line before {w} is 16 px shorter."""
+    out, line, count = [], "", 1       # count = lines since the last wait or clear
     words = re.findall(r"\{(?:n|w|c|ask)\}|(?:\{(?!n\}|w\}|c\}|ask\})[^}]*\}|[^ {])+|[ ]|\{", text)
 
     def brk(code):
