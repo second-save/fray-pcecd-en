@@ -235,6 +235,24 @@ def merged(ranges):
     return out
 
 
+def empty_shops(img, m, free):
+    """Shops 10 and 11 have no entry in the table of item texts ($AC11, 7 shops): the original reads old text as pointers
+    and happens to print nothing. The English text there prints garbage and stops, so check the number first.
+    m = image offset of address 0 of the module; returns the free ranges without the bytes used."""
+    at, old = 0xA765, bytes.fromhex("0AAABD11AC")                               # ASL A; TAX; LDA $AC11,X
+    assert img.orig[m + at:m + at + 5] == old
+    last = max(free, key=lambda r: r[1] - r[0])
+    last[1] -= 24
+    a = last[1]
+    empty = a + 23
+    code = (bytes.fromhex("0AAA" "C90E" "B006" "BD11AC" "4C6AA7")               # CMP #14; BCS +6; LDA $AC11,X; JMP $A76A
+            + bytes([0xA9, empty & 0xFF, 0x85, 0xA0, 0xA9, empty >> 8, 0x85, 0xA1, 0x4C, 0x8D, 0xA7, 0]))   # print ""
+    assert len(code) == 24
+    img.d[m + a:m + a + 24] = code
+    img.d[m + at:m + at + 5] = b"\x4C" + a.to_bytes(2, "little") + b"\xEA\xEA"
+    return free
+
+
 def tag_width(texts, gid):
     """Pixels of a speaker tag printed by itself; 0 for a message that is not one."""
     if gid is None or texts[gid][1] is None or not re.search(r"］(?:\{[^}]*\})*$", texts[gid][3]):
@@ -310,8 +328,10 @@ def build(marker=False, allow_missing=False, out=ROOT / "build/en"):
             free[0][0] += len(main_code)
             o = img.off(name, MAIN_CODE)
             assert free[0][0] < free[0][1]
-        where, left = place(blobs, free)
         m0 = img.off(name, base)
+        if name == "sys2":
+            free = empty_shops(img, m0 - base, free)
+        where, left = place(blobs, free)
         for a, b in free:
             img.d[m0 + a - base:m0 + b - base] = bytes(b - a)
         for i, b in blobs.items():

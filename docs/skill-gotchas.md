@@ -7,4 +7,7 @@
 - pipeline §Extract: "string follows a pointer table" rules need a generous distance; a 41-entry table hid its first string.
 - translation: boss scenes print the speaker's name with a call of its own. Measure it before wrapping the first line.
 - emulator-qa: compare a suspicious screen with the original disc through the same shortcut first; half of them were the shortcut.
+- pipeline: an index past the end of a pointer table reads old text as pointers; harmless in the original, garbage once the text moved.
+- platform PCE CD: two raster regions can show the same map rows: text put there appears twice.
+- emulator-qa: junk seen through a shortcut on both discs is not proof that both behave the same; compare what happens after it.
 - emulator-qa: a save made on a map without a save name counts as empty.

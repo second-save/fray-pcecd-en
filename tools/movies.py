@@ -32,8 +32,11 @@ PROGRAMS = {
 NARROW = {(4, 9), (4, 8), (5, 2)}                   # scenes 256 pixels wide, all others 320: (track, scenes left)
 # scenes whose own sprites leave no room in the lines of the text (tools/lua/slots.lua; the machine shows 16 of 16 pixels a
 # line): the text goes in the map, in the black strip below the picture. (track, scenes left): map row
-STRIP = {(4, 4): 25, (4, 3): 25, (18, 5): 25, (18, 4): 25, (18, 1): 25, (20, 6): 25, (20, 4): 52,
+STRIP = {(4, 4): 25, (4, 3): 25, (18, 5): 25, (18, 4): 25, (18, 1): 25, (20, 6): 25, (20, 4): 56,
          (20, 3): 25}
+# scene (20, 4) shows map row 52 in the bar above the picture and in the one below: the text would appear twice. Its lower
+# bar (line 224, x 0, y $01A0) gets the empty row 56 instead.
+BAR = 0xD4EFF, bytes.fromhex("E00000A00180"), bytes.fromhex("E00000C00180")
 TIGHT = {(3, 3): 0x7C}                  # VRAM high byte where $7800-$7EFF is taken: one line only
 
 HEAD, NAME, WHO = 7, 15, 6              # colours of the staff roll
@@ -237,4 +240,7 @@ def apply(img, assemble):
         assert img.orig[base + first - 1:base + first + 4] == bytes.fromhex("A9008D7231"), hex(first)
         img.d[base + first] = 0x38                                                     # 14 sprites are ours
     sprite_lists(img)
+    at, old, new = BAR
+    assert img.orig[at:at + len(old)] == old
+    img.d[at:at + len(old)] = new
     return left

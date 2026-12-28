@@ -1,7 +1,8 @@
 """capture.py: emulator runs for the release media, 8 at a time, each with its own .cue name and folder.
 
 usage: python3 -X utf8 tools/capture.py maps [FIRST LAST]   work/cap/map/NN: a look at every map
-       python3 -X utf8 tools/capture.py clips [NAME ...]    work/cap/NAME: the runs tools/trailer.py cuts from, every 2nd frame"""
+       python3 -X utf8 tools/capture.py clips [NAME ...]    work/cap/NAME: the runs tools/trailer.py cuts from, every 2nd frame
+       python3 -X utf8 tools/capture.py qa                  work/cap/qa/PART: both movies, for the release check"""
 import os
 import shutil
 import subprocess
@@ -38,6 +39,11 @@ CLIPS = {
     "menu": dict(PROBE="call", CALL_HEX="20ce7f", TM2_FRAMES=2500, TM2_KEYS=START),
     "staff": dict(PROBE="part", PART=3, AT="4016", TM2_JMP=END, TM2_FRAMES=5400, TM2_KEYS=START),
 }
+# release check (tools/subshots.py picks the subtitles): both movies part by part, one picture every 30 frames
+QA = {"qa/op%d" % p: dict(every=30, PROBE="part", PART=p, AT="40EF", TM2_FRAMES=n) for p, n in enumerate((8200, 6300, 7000))}
+QA |= {"qa/end%d" % p: dict(every=30, PROBE="part", PART=p, AT="4016", TM2_JMP=END, TM2_FRAMES=n, TM2_KEYS=START)
+       for p, n in enumerate((6200, 3900, 7400, 13800))}
+CLIPS_ALL = CLIPS | QA
 
 
 def run(name, every=2, **env):
@@ -61,7 +67,7 @@ def main():
         jobs = [("map/%02d" % n, dict(every=300, PROBE="cdlog", WARP=n, TM2_FRAMES=3000, TM2_KEYS=START, TM2_MASH="i:2000-3000:40"))
                 for n in range(first, last + 1)]
     else:
-        jobs = [(n, CLIPS[n]) for n in sys.argv[2:] or CLIPS]
+        jobs = [(n, CLIPS_ALL[n]) for n in (QA if sys.argv[1] == "qa" else sys.argv[2:] or CLIPS)]
     with ThreadPoolExecutor(8) as ex:
         print(", ".join(ex.map(lambda j: run(j[0], **j[1]), jobs)))
 

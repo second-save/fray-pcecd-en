@@ -9,6 +9,7 @@ Start every session with `docs/status.md`. User rulings: `docs/decisions.md`. Na
 - Show script messages in the game, page by page: `python3 -X utf8 tools/tour.py build/en/fray_en.cue work/tour/X --module scnA`
 - Run headless: `[PROBE=name] TM2_FRAMES=.. TM2_KEYS="600-605:run;900-905:run" tools/run_emu.sh CUE /abs/OUTDIR`
 - Release package: `python3 -X utf8 tools/release.py 1.0` -> `dist/`. Screenshots, GIF, trailer: `tools/capture.py clips`, then `python3.14 tools/trailer.py shots|gif|trailer`
+- Before a release: `tools/qasheets.py` (its header lists the runs), then the skill's `qa_gate.py` on `work/qa/manifest.tsv`, reviewers with `docs/visual-qa-brief.md`
 - Contact sheet: `python3.14 $(python3 tools/skill.py)/scripts/sheet.py DIR --cols 4 --out F`
 
 ## Paths
