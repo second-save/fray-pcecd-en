@@ -10,6 +10,7 @@ text/en/<module>.tsv: one message a line, `id<TAB>English`. # starts a comment l
     ~~ at the start = lay out by hand: no wrap, no added codes; // breaks lines
     == at the start = every line centred in the window, no wrap; =192= the same for a window 192 px wide
     \\128 (in ~~ text) = spaces up to pixel 128 of the line
+    _        a space that must stay (ends of lines)
 Codes in front of the Japanese (colour, speed) are kept too.
 layout(): wraps to the window, never more than `lines` new lines between two waits."""
 import re
@@ -28,7 +29,7 @@ TAG = re.compile(r"^((?:\{[^}]*\})*)［([^］]+)］((?:\{(?!n)[^}]*\})*)")
 LEAD = re.compile(r"^(?:\{(?:col|spd|sh|snd):..\})+")
 TAIL = re.compile(r"((?:\{(?:w|c|n|wait:..|spd:..|snd:..|col:..)\})+)$")
 PAIR_CODES = list(range(0xA0, 0xE0)) + list(range(0xEB, 0x100))
-SPEED = {0x05: 3, 0x07: 4, 0x0A: 5, 0x0C: 6, 0x0F: 8}      # English has twice the letters: halve the letter delay
+SPEED = {0x05: 2, 0x07: 3, 0x0A: 5, 0x0C: 6, 0x0F: 8}      # English has twice the letters: halve the letter delay
 
 
 def read_tsv(path):
@@ -88,6 +89,7 @@ def padded(text):
 
 def compose(jp, en):
     """English message with the codes it takes from the Japanese (see the module text)."""
+    en = en.replace("_", " ")
     if en.startswith("~~"):
         return padded(en[2:].replace("//", "{n}"))
     t = TAIL.search(jp)

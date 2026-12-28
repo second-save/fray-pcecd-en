@@ -5,5 +5,5 @@ BC0F	~~{call:BC51}{name:00}!{tile:00}{w}{col:0F}{spd:05}{n}
 BC1F	~~{call:BC39} found!{w}{col:0F}{spd:05}{n}
 BC2C	~~{call:BC39} received!{w}{col:0F}{spd:05}{n}
 BC39	~~ Gold
-BC42	~~Got the
-BC51	~~Received the
+BC42	~~Got the_
+BC51	~~Received the_

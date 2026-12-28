@@ -17,6 +17,7 @@ import disc
 import en
 import extract
 import font
+import gfx
 import groups
 import textfmt
 
@@ -38,11 +39,11 @@ FIXED = {
     # yes/no: the game writes the bold flags and colours at bytes 5, 7, 19 and 21
     "sys1_B4ED": bytes.fromhex("0F00") + b"  " + bytes.fromhex("04010E0F") + b"Yes " + bytes.fromhex("04000E05") + b"  "
     + bytes.fromhex("04000E05") + b"No    " + bytes.fromhex("04000E0F0F05") + b"\0",
-    # gold: five Shift-JIS digits go to byte 10
-    "sys2_A89C": bytes.fromhex("0E0F") + b"Gold: " + bytes.fromhex("0E0A") + sjis("\u3000" * 5) + bytes.fromhex("0E0F")
-    + sjis("Ｇ") + bytes.fromhex("0E0F00"),
-    # save list: rows of 23 bytes, the place name (14 bytes) goes to byte 8
-    "sys2_C7CE": b"\n".join(sjis("\u3000\u3000" + d) + b". " + b"-" * 14 for d in "１２３") + b"\0",
+    # gold: five Shift-JIS digits go to byte 10; the words are in three other strings (01 + original address)
+    "sys2_A89C": bytes.fromhex("0E0F" "0166C6" "016FC6" "0E0A") + sjis("\u3000" * 5) + bytes.fromhex("0E0F" "017BC6")
+    + b" \0",
+    # save list: rows of 23 bytes, a call to the spaces at C682, the place name (14 bytes) goes to byte 8
+    "sys2_C7CE": b"\n".join(b"\x01\x82\xC6 " + sjis(d) + b". " + b"-" * 14 for d in "１２３") + b"\0",
 }
 
 
@@ -199,7 +200,7 @@ def build(marker=False, allow_missing=False, out=ROOT / "build/en"):
         local.update({"{call:%s}" % k[-4:]: v[1] if marker else en.compose(v[3], v[1]) for k, v in texts.items()
                       if v[0] == name and v[1] is not None})
         s = t if marker else en.compose(jp, t)
-        hand = t.startswith(("~~", "=="))
+        hand = t[:1] in ("~", "=")
         final[ids[0]] = (name, s if hand or marker and not name.startswith("scn") else en.layout(s, sub=local, **SHAPE.get(name, {})))
         for i in ids[1:]:
             final[i] = (name, "")
@@ -207,11 +208,7 @@ def build(marker=False, allow_missing=False, out=ROOT / "build/en"):
         raise SystemExit("%d messages without English, e.g. %s" % (len(missing), missing[:5]))
     pairs = en.train(s for _, s in final.values() if s)
     main_code = engine(img, pairs)
-    for k, b in FIXED.items():
-        name, r = final.pop(k)[0], rows[k.split("_")[0]].pop(k)
-        assert len(b) == r["end"] - r["at"], (k, len(b), r["end"] - r["at"])
-        o = img.off(name, r["at"])
-        img.d[o:o + len(b)] = b
+    fixed = {k: (final.pop(k)[0], rows[k.split("_")[0]].pop(k)) for k in FIXED}
     report = []
     for name in extract.MODULES:
         base = extract.MODULES[name][2]
@@ -245,6 +242,12 @@ def build(marker=False, allow_missing=False, out=ROOT / "build/en"):
                     continue
                 assert iso[m0 + at] == old & 0xFF and iso[m0 + at + step] == old >> 8, (i, kind, hex(at))
                 img.d[m0 + at], img.d[m0 + at + step] = lo, hi
+        for k, (mod, r) in fixed.items():
+            if mod == name:
+                b = FIXED[k]
+                assert len(b) == r["end"] - r["at"], (k, len(b), r["end"] - r["at"])
+                blobs[k], where[k] = b, r["at"]
+                img.d[m0 + r["at"] - base:m0 + r["end"] - base] = b
         # {call:XXXX} tokens carry the original address: turn it into the new one
         for i, b in blobs.items():
             p, end = m0 + where[i] - base, m0 + where[i] - base + len(b) - 1
@@ -258,15 +261,11 @@ def build(marker=False, allow_missing=False, out=ROOT / "build/en"):
                 else:
                     p += 2 if 0x81 <= c <= 0x9F or 0xE0 <= c <= 0xEA else 1
         report.append("%s %d" % (name, left))
-    extra(img, iso)
+    gfx.apply(img)
     cue, changed = disc.build(bytes(img.d), out, iso)
     print("%d messages missing; bytes left: %s" % (len(missing), ", ".join(report[:12])))
     print("wrote %s (%d sectors changed)" % (cue, changed))
     return cue
-
-
-def extra(img, iso):
-    """Later steps: graphics, subtitles, staff roll."""
 
 
 if __name__ == "__main__":

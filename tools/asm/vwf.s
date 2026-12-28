@@ -58,7 +58,10 @@ letter: sec
         sbc #$20
         tax
         lda widths.w,x
-        sta adv.w
+        ldy BOLD             ; bold is one pixel wider
+        beq +
+        .db $1A             ; inc a
++        sta adv.w
         jsr draw
         clc
         rts

@@ -1,5 +1,5 @@
 # Shops, inn, menus, town talk (module sys2). Format: top of tools/en.py. Window: 240 px, 6 lines.
-A7E0	~~{n}Price:
+A7E0	~~{n}Price:_
 A89C	(fixed text, see tools/build.py)
 A8B7	~~\144
 AB1F	{call:B897}Staying the night?//You never know what might happen, so it's best to stay here often.{call:ABFA}{w}{c}
@@ -59,7 +59,7 @@ B873	@
 B888	@
 B897	@
 B8A6	Millie
-B8AD	~~{col:0A}Millie:{col:0F}
+B8AD	~~{col:0A}Millie:{col:0F}_
 B8B9	@
 B8C8	@
 B8D9	@
@@ -81,11 +81,12 @@ C433	{call:B8D9}The Balnas Volcano?|Until a while ago, it was a busy mine...|Now
 C4AB	{call:B8D9}Oh, is something the matter?{w} Wh-wh-what did you say?!//Someone has kidnapped Millie?!{w}{c}{call:B8D9}Why do the young people of our town keep disappearing one after another?
 C54B	{snd:4D}{call:B8E6}{spd:0F}The Scroll of Records!!{snd:4B}{w} {call:B8C8}{spd:0A}Scroll of Records?{w}{c}{call:B8E6}Yes. It's an item the magic academy has only just created. Simply focus your mind on this scroll, and you can come back here any time you like.{w}{c}{call:B8C8}Wow, that's handy.{w}{n}{call:B8E6}Now, Fray, please focus your mind on this scroll.{w}
 C65F	~~Cancel
-C666	~~Items
-C66F	~~Magic
+# three pieces of the gold line (FIXED in tools/build.py): digits must start at pixel 64 or later (palette)
+C666	~~Gold:
+C66F	~~___________
 C674	~~Rods
-C67B	~~Buy
-C682	~~Sell
+C67B	~~G_________
+C682	~~\40
 C689	~~Buy Items
 C690	~~Sell Items
 C697	~~Buy Magic
@@ -95,18 +96,18 @@ C6AC	~~Sell Rods
 C6B3	~~Buy Shields
 C6B9	~~Sell Shields
 C6BF	~~Leave
-C6D1	~~Buy//Sell//Talk//{call:C6BF}
-C701	~~{call:C6A5}//{call:C697}
-C712	~~{call:C6AC}//{call:C69E}
-C72C	~~{call:C6B3}//{call:C689}
-C73D	~~{call:C6B9}//{call:C690}
-C74E	~~Stay the Night//Talk//{call:C6BF}
-C76F	~~Buy//Sell//Save//{call:C65F}
-C78F	~~{call:C6A5}//{call:C697}//{call:C6B3}//{call:C689}
-C7A8	~~{call:C6AC}//{call:C69E}//{call:C6B9}//{call:C690}
+C6D1	~~\8Buy//\8Sell//\8Talk//\8{call:C6BF}
+C701	~~\8{call:C6A5}//\8{call:C697}
+C712	~~\8{call:C6AC}//\8{call:C69E}
+C72C	~~\8{call:C6B3}//\8{call:C689}
+C73D	~~\8{call:C6B9}//\8{call:C690}
+C74E	~~\8Stay the Night//\8Talk//\8{call:C6BF}
+C76F	~~\8Buy//\8Sell//\8Save//\8{call:C65F}
+C78F	~~\8{call:C6A5}//\8{call:C697}//\8{call:C6B3}//\8{call:C689}
+C7A8	~~\8{call:C6AC}//\8{call:C69E}//\8{call:C6B9}//\8{call:C690}
 C7C3	=240=- Save -
 C7CE	(fixed text, see tools/build.py)
-C828	~~Use the Scroll//{call:C65F}
+C828	~~\8Use the Scroll//\8{call:C65F}
 D07D	~~I'm done for...\112
 D08C	~~This is rough...\112
 D09B	~~Hmm...\112
