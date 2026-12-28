@@ -32,6 +32,9 @@ BANKS 1
 .DEFINE VBASE    $203F
 .DEFINE BOLD     $B458
 .DEFINE DIGITW   7
+.DEFINE SUBS_ON  $853D      ; main: a voice clip with subtitles is playing (set and tested by the small stubs in main)
+.DEFINE WINDOW   $202E      ; window on screen, 1 = dialogue
+.DEFINE DELAY    $2047
 
 .BANK 0 SLOT 0
 .ORGA $C000
@@ -422,3 +425,129 @@ pairs:  .dsb 256, 0         ; two letters for each code 80-FF
 .ORGA $C560
 font:   .dsb 96*12, 0
 font_end:
+
+; Subtitles of the voice clips, in the dialogue window. X = 1: the CD just started clip $202C (sys1 $BCB1 jumps here);
+; X = 0: one frame went by (main $3C7B, only while SUBS_ON). A clip's list: frame (word), bytes to the next entry,
+; text + 00 (no text = close the window); frame $FFFF ends it. Any message of the game stops the subtitles (`open` stub).
+subs:   dex
+        bne tick
+        jsr start
+        ldy $BCF8           ; the game's own loop: mode 1 waits for the end of the clip
+        dey
+        bne @end
+@wait:  jsr $3C76
+        cla
+        jsr $E01B           ; CD_STAT
+        cmp #$00
+        bne @wait
+@end:   rts
+
+start:  lda SUBS_ON
+        beq +
+        stz SUBS_ON
+        jsr $7F4B           ; another clip was still showing text: close
++       lda $202C
+        cmp #$40
+        bcs @none
+        asl a
+        tax
+        lda clips.w,x
+        sta cue.w
+        lda clips+1.w,x
+        sta cue+1.w
+        beq @none
+        stz time.w
+        stz time+1.w
+        jsr load
+@none:  rts
+
+tick:   inc time.w
+        bne +
+        inc time+1.w
++       lda time.w
+        cmp due.w
+        lda time+1.w
+        sbc due+1.w
+        bcs +
+        rts
++       phy
+        ldx #$09
+-       lda zplist.w,x
+        phx
+        tax
+        lda $00,x           ; zero page = $2000
+        plx
+        pha
+        dex
+        bpl -
+        jsr show
+        clx
+-       pla
+        phx
+        pha
+        lda zplist.w,x
+        tax
+        pla
+        sta $00,x
+        plx
+        inx
+        cpx #$0A
+        bne -
+        ply
+        rts
+
+show:   lda cue.w
+        sta $A0
+        lda cue+1.w
+        sta $A1
+        ldy #$02
+        lda ($A0),y
+        pha
+        iny
+        lda ($A0),y
+        beq @close
+        ldx #$01
+        jsr $7F47           ; dialogue window, cleared (the `open` stub makes the game draw it afresh)
+        lda DELAY
+        pha
+        stz DELAY
+        clc
+        lda cue.w
+        adc #$03
+        sta $A0
+        lda cue+1.w
+        adc #$00
+        sta $A1
+        jsr $7F4F
+        pla
+        sta DELAY
+        bra +
+@close: jsr $7F4B
++       pla
+        clc
+        adc cue.w
+        sta cue.w
+        bcc load
+        inc cue+1.w
+load:   lda cue.w           ; time of the entry at cue -> due; SUBS_ON = 0 after the last one
+        sta $A0
+        lda cue+1.w
+        sta $A1
+        lda ($A0)
+        sta due.w
+        ldy #$01
+        lda ($A0),y
+        sta due+1.w
+        ldx #$01
+        cmp #$FF
+        bne +
+        clx
++       stx SUBS_ON
+        rts
+
+zplist: .db $A0,$A1,$F8,$F9,$FA,$FB,$FC,$FD,$FE,$FF
+cue:    .dw 0
+due:    .dw 0
+time:   .dw 0
+clips:  .dsb 128, 0         ; filled by tools/build.py: address of each clip's list
+subtext:

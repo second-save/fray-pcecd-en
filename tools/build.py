@@ -20,11 +20,13 @@ import font
 import gfx
 import groups
 import textfmt
+import voices
 
 ROOT = Path(__file__).resolve().parents[1]
 ISO = ROOT / "work/t02.iso"
 ENGINE_SECTOR = 0x240           # 4 sectors after script module A: leftovers no code reads
 SHAPE = {"sys2": {"lines": 6, "over": "{w}{c}"}}     # talk in shops and houses: six lines, no scrolling
+FPS = 59.82
 MAIN_CODE = 0x853D              # start of the item names in main: loader and align code go first, names after
 
 
@@ -87,17 +89,73 @@ class Image:
         self.d[o:o + len(new)] = new
 
 
-def engine(img, pairs):
+def subtitles(iso):
+    """text/en/voices.tsv -> {clip id: [(frame, text laid out or "")]}, closed at the end of the clip"""
+    length = {i: c[2] for i, c in voices.clips(iso).items()}
+    out = {}
+    for line in (en.EN / "voices.tsv").read_text(encoding="utf-8").splitlines():
+        if line and line[0] != "#":
+            i, t, s = line.split("\t")
+            s = re.sub(r"^([A-Z][\w ]+: )", lambda m: "{col:%s}%s{col:0F}" % ("07" if m[1] == "Fray: " else "0A", m[1]), s)
+            s = en.layout(s.replace("//", "{n}")) if s else ""
+            assert s.count("{n}") < 2 and "{w}" not in s, "subtitle too long: " + line
+            assert float(t) < length[int(i, 16)], line
+            out.setdefault(int(i, 16), []).append((round(float(t) * FPS) + 1, s))
+    for i, cues in out.items():
+        assert cues == sorted(cues), "%02X: lines out of order" % i
+        cues.append((round(length[i] * FPS) + 20, ""))
+    return out
+
+
+def subtitle_data(subs, pairs, code, at, table):
+    """Write the lists at `at` in the engine bank and their addresses in `table`."""
+    p, names = at, {}
+    tag = re.compile(r"^\{col:0[7A]\}.*?: \{col:0F\}")
+    for name in sorted({m[0] for cues in subs.values() for _, s in cues if (m := tag.match(s))}):
+        names[name] = b"\x01" + (0xC000 + p).to_bytes(2, "little")     # printed by a call: they come back often
+        b = en.encode(name, pairs) + b"\0"
+        code[p:p + len(b)] = b
+        p += len(b)
+    for i, cues in subs.items():
+        code[table + 2 * i:table + 2 * i + 2] = (0xC000 + p).to_bytes(2, "little")
+        for frame, s in cues:
+            m = tag.match(s)
+            b = (names[m[0]] + en.encode(s[m.end():], pairs) if m else en.encode(s, pairs)) + b"\0"
+            b = frame.to_bytes(2, "little") + bytes([len(b) + 3]) + b
+            code[p:p + len(b)] = b
+            p += len(b)
+        code[p:p + 2] = b"\xFF\xFF"
+        p += 2
+    assert len(code) == 0x2000, "%d bytes of subtitles too many" % (len(code) - 0x2000)
+    return 0x2000 - p
+
+
+def engine(img, pairs, subs):
     code, sym = assemble(ROOT / "tools/asm/vwf.s")
     assert sym["code_end"] <= sym["widths"]
     w, rows = font.tables()
     for name, data in (("widths", w), ("pairs", en.pair_table(pairs)), ("font", rows)):
         o = sym[name] - 0xC000
         code[o:o + len(data)] = data
-    assert len(code) == 0x2000
+    left = subtitle_data(subs, pairs, code, sym["subtext"] - 0xC000, sym["clips"] - 0xC000)
     o = ENGINE_SECTOR * 2048
     img.d[o:o + 0x2000] = code
 
+    # main, for the subtitles: flag; tick = the game's frame wait + one step of the subtitles; play = a clip started;
+    # open = first bytes of the window routine
+    word = lambda a: a.to_bytes(2, "little").hex()
+    on = MAIN_CODE
+    tick, play = on + 1, on + 16
+    far, opened = play + 2, play + 16
+    assert sym["SUBS_ON"] == on if "SUBS_ON" in sym else True
+    stubs = bytes.fromhex(
+        "00" "207BE0" "AD%s" "F006" "DA82" "20%s" "FA" "60" "A201" % (word(on), word(far)) +
+        "434048" "A9855340" "20%s" "68534060" % word(sym["subs"]) +
+        "AD%s" "F006" "9C%s" "9C2E20" "8A3A0A60" % (word(on), word(on)))
+    assert len(stubs) == opened - on + 15
+    img.patch("main", 0x3C7B, "207BE0", "20" + word(tick))
+    img.patch("sys1", 0xBCB1, "ACF8BC", "4C" + word(play))
+    img.patch("sys1", 0xAB16, "8A3A0A", "20" + word(opened))
     # main: after script module A is read at game start, read the engine to bank $85 the same way
     loader = bytes.fromhex(
         "20A88A"            # JSR $8AA8
@@ -108,8 +166,9 @@ def engine(img, pairs):
     assert loader[35] == 0xD0 and 37 + loader[36] - 256 == 6, "the retry goes back to STZ $FC"
     align = bytes.fromhex(
         "AD4320C910" "9006" "290F1A8D4320" "AD442060")  # a half-used cell counts as used; returns LDA $2044
-    at_align = MAIN_CODE + len(loader)
-    img.patch("main", 0x3E54, "20A88A", b"\x20" + MAIN_CODE.to_bytes(2, "little"))
+    at_loader = MAIN_CODE + len(stubs)
+    at_align = at_loader + len(loader)
+    img.patch("main", 0x3E54, "20A88A", b"\x20" + at_loader.to_bytes(2, "little"))
     # sys1: print loop. The new token routine moves the pen itself.
     img.patch("sys1", 0xAE28, "2072B02044AE80E6", "2072B080E9EAEAEA")
     img.patch("sys1", 0xB072, "20AE7E85F98D59B4E6A0D002E6A120AE7E85F88D5AB4E6A0D002E6A1",
@@ -124,7 +183,7 @@ def engine(img, pairs):
     img.patch("sys2", 0xD89B, sjis(old).hex(), b"".join(p.encode().ljust(14) for p in PLACES))
     # sys2: titles centred by counting two-byte characters; the English carries its own spaces
     img.patch("sys2", 0xDA8D, "20A1DAAD4120", "9C43204C4F7F")
-    return loader + align
+    return stubs + loader + align, left
 
 
 def english(name, marker, missing):
@@ -206,10 +265,11 @@ def build(marker=False, allow_missing=False, out=ROOT / "build/en"):
             final[i] = (name, "")
     if missing and not allow_missing:
         raise SystemExit("%d messages without English, e.g. %s" % (len(missing), missing[:5]))
-    pairs = en.train(s for _, s in final.values() if s)
-    main_code = engine(img, pairs)
+    subs = subtitles(iso)
+    pairs = en.train([s for _, s in final.values() if s] + [s for c in subs.values() for _, s in c])
+    main_code, left = engine(img, pairs, subs)
     fixed = {k: (final.pop(k)[0], rows[k.split("_")[0]].pop(k)) for k in FIXED}
-    report = []
+    report = ["subtitles %d" % left]
     for name in extract.MODULES:
         base = extract.MODULES[name][2]
         blobs = {}
@@ -263,7 +323,7 @@ def build(marker=False, allow_missing=False, out=ROOT / "build/en"):
         report.append("%s %d" % (name, left))
     gfx.apply(img)
     cue, changed = disc.build(bytes(img.d), out, iso)
-    print("%d messages missing; bytes left: %s" % (len(missing), ", ".join(report[:12])))
+    print("%d messages missing; bytes left: %s" % (len(missing), ", ".join(report[:13])))
     print("wrote %s (%d sectors changed)" % (cue, changed))
     return cue
 

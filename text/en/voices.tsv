@@ -1,0 +1,169 @@
+# Subtitles of the voice clips heard during play (clip ids and lengths: tools/voices.py).
+# clip<TAB>second the line appears<TAB>English. A line stays until the next one or the end of the clip; no text = close
+# the window. Two lines of 240 pixels; // breaks a line by hand.
+# --- water dragon king
+0A	0.0	Fray: Eek! What's this? It's so cute!
+0B	1.4	Voice: Insolent human! Do not lay those filthy hands upon the sacred idol!
+0C	0.0	Fray: Ah!
+0D	0.0	Fray: Ah!//I-it came off...
+0E	1.4	Water Dragon King: Wh-why must I be the one to fall?
+0E	5.5	At this rate, the Falls of the Oath will...
+# --- Alseides
+0F	0.0	Fray: Wh-what is this? Somebody seriously fishy just showed up.
+0F	5.1	Alseides: And who are you? Barging into somebody's temple
+0F	9.7	and saying whatever you please!
+0F	12.6	Do you not know that I am the great Alseides?
+0F	16.5	Fray: Um, lady... I mean, old lady? I'm in a hurry, so could we do this later?
+0F	21.2	Alseides: O-old...! Grr...
+0F	24.8	How dare you call me, of all people, an old lady!
+0F	30.2	That does it! You're not getting away with this, little girl!
+0F	33.6	Fray: Come on, let's not do this. At your age, you'll only hurt yourself.
+0F	40.0	Alseides: Shut up, shut up!
+0F	42.3	Minions! Hurry up and get rid of this little girl!
+10	0.3	Alseides: Argh, you useless lot! Isn't there anybody else?!
+11	0.5	Alseides: Honestly, every last one of you!
+11	3.2	Isn't there anyone here with a backbone?!
+11	6.4	Whoever beats this girl gets promoted to special member of the Royal Guard!
+12	1.0	Alseides: Curse you! How dare you do that to my darling servants!
+12	5.9	It looks like I'll have to deal with you myself.
+12	10.2	Let me show you all the charms of a grown woman!
+13	0.7	Alseides: N-no... How could I be beaten by a mere little girl...?
+# --- the squid
+14	0.0	Squid: So it is you.//The one who stands in my way.
+14	5.2	Fray: Wh-what?
+15	0.7	Squid: My name is Cuttle Kinger. I am the lord of this lake.
+15	8.0	Human girl, leave this place at once.
+15	13.1	I will let no one stand in my way!
+16	3.6	Squid: If only I could have fought at my full strength...
+# --- Pyralis
+17	0.0	Voice: Who is it that wakes me from my slumber?
+17	4.6	Fray: Th-that voice just now...
+17	6.1	Voice: I ask you again. Who is it that disturbs my slumber?
+18	0.5	Fray: My name is Fray.//You're the guardian of this place, aren't you?
+18	6.1	Pyralis: Indeed. My name is Pyralis.//I am the one who guards the power.
+18	15.4	Human girl.//What business do you have with me?
+19	0.0	Fray: Guardian Pyralis...//Thank you.
+19	3.7	Phew. Being serious after such a long time really wears me out.
+# --- Fayzard
+1A	0.4	Fray: Wh-what is this? I can feel a powerful force.
+1A	3.7	Voice: What are you doing here?
+1A	6.2	Fray: Who's there?! Show yourself!
+1B	0.0	Voice: You are a spirited girl. But you may come to regret this.
+1B	6.5	My master has ordered me to guard this place.
+1B	13.1	My name is Fayzard!
+1B	17.7	
+1B	20.0	Fayzard: Well, girl?//Surprised, are you not?
+# --- story scenes, script A
+1C	0.0	Fray: Excuse me! Um...
+1C	2.5	Have you seen a warrior with blue hair around here? His name is Latok Kart.
+1D	0.1	Fray: What's with this thing?//It won't open!
+1E	0.1	Fray: Flame Bird!
+1F	0.0	Fray: Hello! Excuse me!
+20	0.1	Fray: Haah... In this world, it really is all about bluffing.
+21	0.0	Fray: Wh-what is this?! Now even the bridge is trying to get in my way?
+21	6.1	Man: Hey! Tough luck, little lady. The bridge is out, as you can see. You can't use it at all.
+22	0.0	Fray: Rest in peace, okay?
+23	0.0	Isaac: I see. Well, it is not as if there is no way.
+24	0.0	Isaac: Stand back a little.
+24	2.9	Fray: Oh, okay.
+24	4.6	
+24	8.0	Isaac: Abra-dabra, mumbo-jumbo, hocus-pocus... hi-yaaah!
+25	0.1	Isaac: What are you waiting for?! Off you go, you fool!
+26	0.2	Isaac: Hmm.//She is quite a brave girl.
+27	0.1	Fray: Aaaaaaaah!
+28	0.0	Millie: Hey, hey! Miss, you're a sorceress, aren't you?
+28	4.5	Fray: W-well, yes, I am...
+29	0.3	Fray: Wh-what's going on?
+29	4.4	
+2A	0.0	Hey, what's that?//A big castle is flying in the sky!
+2A	4.1	Huh?! Where? Where?
+2A	7.3	Look, over there!
+2A	9.4	Th-that's... It can't be!//The flying castle, Ku-Or?!
+2B	0.0	Voice: Uuuuugh... Have you...//found the medicine yet...?!
+2C	2.7	Fray: Looks like it went fine this time.
+2C	6.2	Isaac: What are you muttering about?
+2D	0.0	Fray: Mil! Master Isaac!//Look, I got it for you!
+2E	0.3	Mil: Fray, it's terrible!//Millie has been kidnapped!
+2E	4.8	Fray: What?! Why Millie?!
+2F	0.0	Mil: Are you ready? I'm going to begin.
+2F	4.4	O Aeria, god of the heavens!//O Suinary, god of the wind!
+2F	13.0	Undo the seal you have placed upon the wings,
+2F	18.6	and grant us the power to cross sky and wind!
+2F	24.5	Ira... ene... sura... eru... iya!
+# --- script B
+31	0.0	Merchant: Haah... Settin' up shop way out here, I ain't never gonna get any customers.
+31	5.0	
+31	7.6	Merchant: Hm? What's that?
+31	11.4	W-wait, it's comin' right at meee!
+32	0.0	Merchant: Howdy there!
+32	1.5	Fray: Y-you again...!//The gator skin merchant!
+32	5.0	Merchant: It ain't “gator skin”!//It's “Wanina”!
+33	0.0	Fray: What is this? Are they telling me to swim across here?
+33	6.1	Merchant: Dear customer, you look like you're in a fix!
+33	9.1	Fray: Th-that voice...!
+34	0.0	Merchant: Ten points! Way to go, Fray! Wheeeet!
+34	4.1	Well, well! Splendid! Just splendid!
+35	0.0	Fray: Latok?
+36	0.8	Whoa! H-hold on a minute!
+36	3.5	Fray: Fire!
+36	5.6	Um, listen...
+36	7.6	Fray: Thunder!
+36	9.8	Now cut that...
+36	11.6	Fray: Flame Bird!
+36	15.9	Gyuuuh...
+36	18.1	Fray: Hmph! As long as there is magic of justice, evil shall never prosper in this world!
+36	24.2	Now, onward and ever onward!
+37	0.0	Say... is your name Fray?
+38	0.0	Fray: Millie!
+38	1.7	Amaduk: Oh? So you have made it here alive.
+38	9.7	Lutok: Don't you go forgetting about me, either.
+38	13.3	Fray: You must be Amaduk.//Give Millie back!
+38	17.5	Amaduk: It is useless.
+38	20.3	Fray: Now you've said it!
+39	1.0	Look out!
+39	2.4	
+39	5.4	Fray: Lutok! Lutok!
+39	9.3	Amaduk: What a fool.
+39	12.3	Girl, you are next.
+39	18.6	Mil: I won't let you do that!
+3A	0.0	Fray: This time, you're giving Millie back!
+3A	3.3	Amaduk: To think you would come all this way just to be killed.
+3A	8.9	You may have this girl.
+3A	12.4	Though I doubt the two of you will ever exchange another word.
+3B	1.1	Fray: Millie!
+3B	3.3	Millie, hold on!
+3C	0.0	Fray: Amaduk...!//I'll never forgive you!
+3D	0.0	Fray: Mil! I sent Darkmare back to its own world!
+3E	0.0	Huh? Where is this...?
+3E	2.5	Is this... Lake Reitia?
+3E	5.4	What happened to us...?
+3E	8.0	
+3E	10.0	Isaac: Ho ho ho ho!
+# --- the last evening
+3F	0.2	Lutok: Hey, I was wondering where you'd gone. So this is where you were.
+3F	9.1	Fray: Lutok...
+3F	10.2	Lutok: What's up? Thinking about that Latok guy again?
+3F	16.7	You sure don't give up, do you?
+3F	19.4	Fray: You don't have to put it that way.
+3F	22.1	I do feel sorry about it, you know.
+3F	26.3	I ran away from school just because I wanted to catch up with Latok.
+3F	33.3	So many people had to help me along the way,
+3F	37.3	and I caused you a lot of trouble, too.
+3F	41.8	Haah... Why am I such a fool?
+3F	46.3	Maybe I let it all go to my head a little.
+3F	49.7	Lutok: You're fine the way you are now, aren't you?
+3F	52.6	Fray: Are you trying to pick a fight with me?
+3F	56.5	Lutok: That's not what I mean.
+3F	58.6	If you can't forget about that Latok guy,
+3F	62.9	then just keep chasing after him, no matter how far.
+3F	66.1	Fray: Lutok...
+3F	67.6	Lutok: You can't go worrying about what everybody else thinks.
+3F	70.8	You've got to go your own way.
+3F	73.0	Fray: You could stand to worry about other people a little more.
+3F	77.3	Lutok: Hey! Here I am, actually worrying about you, and...
+3F	81.8	Fray: I'm kidding, Lutok. I feel a little better now. Thank you.
+3F	87.3	Lutok: Well, that's fine, then.
+3F	89.7	Fray: But to be honest, corny lines like that just don't suit you.
+3F	96.5	Lutok: Hey! Don't push your luck!
+3F	101.6	Fray: Hmph! If you don't like it, come and catch me!
+3F	107.3	Lutok: Now you've done it! All right, get back here!
