@@ -4,8 +4,8 @@ Everything is in English: script, items, shops, menus, status screen, loading pi
 subtitles for the voices. `tools/left.py` finds no Japanese text in the program code.
 v1.0 published 2026-12-28: https://github.com/second-save/fray-pcecd-en (the user asked). Trailer and YouTube text in `dist/`.
 
-v1.1 built 2026-12-30, not published: a player reported subtitles up to 8 s early. All 92 movie subtitles re-timed to the voices
-(plus clips 29 and 3F), each seen in the emulator. Zip in `dist/`. To publish: release check on this build, push, release v1.1.
+v1.1 published 2026-12-30: a player reported subtitles up to 8 s early. All 92 movie subtitles re-timed to the voices
+(plus clips 29 and 3F), two ending lines given to Millie, release check passed on this build.
 
 ## Seen in the emulator
 - Every message of both script modules (`tools/tour.py`), all 14 shops and houses, buying, selling, saving, loading.

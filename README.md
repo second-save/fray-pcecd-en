@@ -33,7 +33,7 @@ You need your own dump of the Japanese disc (Redump layout: one `.cue` and 56 tr
 | Track 02 | Size | CRC32 | MD5 | SHA-1 |
 |---|---|---|---|---|
 | Original | 7,632,240 | `f4306872` | `c5421b0308124f096d15dc2dbf458d4c` | `b040ab335de13696adcebe7219a6b441f7068b9f` |
-| Patched | 7,632,240 | `0482b2a5` | `1dd5a4f6cd2685fbc8a669542d6885aa` | `0b5dc26f6c6b7cad6e6e9015a9418b59a83569a1` |
+| Patched | 7,632,240 | `bfbad14d` | `b8b0cd185c3580d784b1bac4c4dbee03` | `2675b8c56fe00e5845b962c76ebec91978767367` |
 
 Download the zip from the [Releases page](https://github.com/second-save/fray-pcecd-en/releases/latest) and apply
 `fray-cd-en.xdelta` with [Delta Patcher](https://github.com/marco-calautti/DeltaPatcher) or
