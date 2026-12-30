@@ -312,7 +312,8 @@ def p6():
     p.sub(110, 186, "Window Screen")
     # the words of the printed screenshot, replaced by the same places of the English one (docs/media/manual_status.png)
     shot = Image.open(ROOT / "docs/media/manual_status.png").convert("L")
-    light, dark, black = (960, 482), (800, 612), (930, 316)      # empty places of the print, to cover the old words with
+    p.clear(736, 313, 762, 316, 40)                     # an accent of the old message that touches the white line
+    light, dark, black =(960, 482), (800, 612), (930, 316)      # empty places of the print, to cover the old words with
     for cover, (fx, fy), (x0, y0, x1, y1), ink in (
             ((474, 257, 624, 281), light, (17, 11, 58, 16), 20), ((686, 314, 930, 349), black, (90, 33, 230, 47), 255),
             ((716, 384, 820, 413), light, (100, 62, 128, 74), 20), ((914, 385, 1020, 413), light, (174, 62, 206, 74), 20),
