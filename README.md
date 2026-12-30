@@ -26,6 +26,8 @@ is wanted as a kidnapper, skips her own graduation and runs off to find out the 
 A new translation from the Japanese, without honorifics. It is separate from eadmaster's earlier patch for this game and
 uses none of its script. It is made for an unmodified System Card 3.0.
 
+The [instruction manual](docs/fray-cd-manual-en.pdf) is in English too (PDF, 20 pages).
+
 ## Applying the patch
 
 You need your own dump of the Japanese disc (Redump layout: one `.cue` and 56 tracks). Only Track 02 changes.
@@ -50,7 +52,7 @@ Give the result the name of the original Track 02 (keep a copy of the original) 
 - Tested in the Mesen emulator only, not on real hardware. The story messages, the shops, saving and loading, both movies and
   the start of three boss fights were checked on screen, but the game was not played through from start to finish.
 - The subtitles were written from speech recognition of the voices, so a few lines may be slightly off.
-- One staff name, Hideaki Ito (栄晃), is a best reading of the kanji.
+- Two staff names are best readings of the kanji: Hideaki Ito (栄晃) and, in the manual, Masashi Kato (雅史).
 
 Please [report](https://github.com/second-save/fray-pcecd-en/issues) anything odd, with a screenshot.
 

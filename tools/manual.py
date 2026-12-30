@@ -639,9 +639,9 @@ def main():
         if want and f.__name__ not in want:
             continue
         p = f()
-        im = p.im.crop(px(*p.crop)).resize((2000, 2000), Image.LANCZOS)
+        im = p.im.crop(px(*p.crop)).resize((1000, 1000), Image.LANCZOS)
         path = OUT / (p.name + ".jpg")
-        im.save(path, quality=84, optimize=True)
+        im.save(path, quality=25, optimize=True, progressive=True)     # small download; the letters stay sharp
         done.append((p, path.read_bytes(), im.size))
     if not want:
         (ROOT / "dist").mkdir(exist_ok=True)

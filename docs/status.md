@@ -8,7 +8,7 @@ v1.1 published 2026-12-30: a player reported subtitles up to 8 s early. All 92 m
 (plus clips 29 and 3F), two ending lines given to Millie, release check passed on this build.
 
 Manual in English: `python3.14 tools/manual.py` -> `dist/fray-cd-manual-en.pdf` (20 pages, from the user's scans in `manual/`,
-which are not in git). Not published: the user decides.
+which are not in git), copied to `docs/`. Published with v1.1 on 2026-12-30 at the user's request.
 
 ## Seen in the emulator
 - Every message of both script modules (`tools/tour.py`), all 14 shops and houses, buying, selling, saving, loading.
