@@ -11,3 +11,4 @@
 - platform PCE CD: two raster regions can show the same map rows: text put there appears twice.
 - emulator-qa: junk seen through a shortcut on both discs is not proof that both behave the same; compare what happens after it.
 - emulator-qa: a save made on a map without a save name counts as empty.
+- emulator-qa: whisper .srt start times reach back over the silence before a line: subtitles came up to 8 s early. Use DTW word times + voice detection, and compare with the scene changes of the movie.

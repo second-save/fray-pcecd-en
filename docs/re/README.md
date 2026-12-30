@@ -42,4 +42,7 @@ interrupt, which shops switch off: never wait on it in a hook.
 Opening data: sectors 0x1D (0x47), 0x65 (0x51), 0xBC (0x15), 0xD1 (0x12). Ending: 0xE6 (0x50), 0x136 (0x36), 0x16C (0x5F), 0x1CB (0x54).
 Picture slideshows over voiced CD audio. English layer: `tools/asm/movie.s` + `tools/movies.py`, one 8 KB image per movie (sectors
 0xB38, 0xB3C) in RAM bank $85: subtitles as sprites (map rows in scenes whose own sprites fill the lines), text cards, staff roll.
+Subtitle times: never the start times of whisper's .srt, which reach back over the silence before a line (v1.0 was up to 8 s early).
+Measure with whisper-cli on overlapping 9 s windows, `-nfa -dtw large.v3 -ojf` (`t_dtw` of the first token), checked against
+`whisper-vad-speech-segments`; the detector misses high voices and voices over music.
 Jump to a part: `PROBE=part PART=2 AT=40EF` (opening) or `AT=4016` (ending). To reach the ending from boot: `TM2_JMP="C054:C07E:a90085fc"` and both Run presses.
